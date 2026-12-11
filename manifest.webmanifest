@@ -1,8 +1,8 @@
 {
-  "name": "Лётная погода для дрона",
-  "short_name": "Лётная погода",
-  "description": "Можно ли летать на DJI Mini 2: ветер на высоте, порывы, осадки, видимость, Kp.",
-  "lang": "ru",
+  "name": "Drone Flight Weather",
+  "short_name": "Flight Weather",
+  "description": "Can I fly my DJI Mini 2 now? Wind at altitude, gusts, precipitation, visibility, Kp.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +10,23 @@
   "background_color": "#0b0f14",
   "theme_color": "#0b0f14",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

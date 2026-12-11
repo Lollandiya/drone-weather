@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<title>Лётная погода</title>
+<title>Drone Flight Weather</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -96,14 +96,16 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:18px 10px 8px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--mute);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lang{height:48px;min-width:56px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-weight:800;font-size:15px}
+.seg.lang2 button{min-height:44px}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="place"><h1 id="pname">—</h1><button class="star" id="star" aria-label="Сохранить место">☆</button></div>
+  <div class="place"><h1 id="pname">—</h1><button class="lang" id="langBtn" aria-label="Switch language">RU</button><button class="star" id="star" aria-label="">☆</button></div>
   <div class="search">
-    <input id="q" type="search" placeholder="Поиск места…" enterkeyhint="search" autocomplete="off">
-    <button class="btn pri" id="geo" aria-label="Моё местоположение">📍</button>
+    <input id="q" type="search" data-ph="search" enterkeyhint="search" autocomplete="off">
+    <button class="btn pri" id="geo" data-aria="myLoc">📍</button>
   </div>
   <div id="results" class="results hidden"></div>
   <div class="chips" id="chips"></div>
@@ -111,77 +113,148 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:18px 10px 8px}
 
   <section id="v-now">
     <div class="stamp" id="stamp"></div>
-    <div id="verdict" class="verdict sx"><div class="when">Загрузка…</div><div class="big"><span class="spin"></span>Получаю прогноз</div></div>
+    <div id="verdict" class="verdict sx"></div>
     <div class="tiles" id="tiles"></div>
-    <h2>Почасовой прогноз, 48 ч</h2>
-    <div class="legend"><span><i style="background:var(--ok)"></i>Можно</span><span><i style="background:var(--warn)"></i>Осторожно</span><span><i style="background:var(--bad)"></i>Нельзя</span><span>Нажмите на час для деталей</span></div>
+    <h2 data-t="hourly"></h2>
+    <div class="legend"><span><i style="background:var(--ok)"></i><b data-t="go" style="font-weight:400"></b></span><span><i style="background:var(--warn)"></i><b data-t="caution" style="font-weight:400"></b></span><span><i style="background:var(--bad)"></i><b data-t="nogo" style="font-weight:400"></b></span><span data-t="tapHint"></span></div>
     <div class="strip" id="strip"></div>
   </section>
 
   <section id="v-days" class="hidden">
-    <h2>Окна для полёта на 7 дней</h2>
-    <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--ok)"></i>Можно</span><span><i style="background:var(--warn)"></i>Осторожно</span><span><i style="background:var(--bad)"></i>Нельзя</span><span><i style="background:#1f2937"></i>Темно</span></div>
+    <h2 data-t="windows7"></h2>
+    <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--ok)"></i><b data-t="go" style="font-weight:400"></b></span><span><i style="background:var(--warn)"></i><b data-t="caution" style="font-weight:400"></b></span><span><i style="background:var(--bad)"></i><b data-t="nogo" style="font-weight:400"></b></span><span><i style="background:#1f2937"></i><b data-t="dark" style="font-weight:400"></b></span></div>
     <div id="days"></div>
   </section>
 
   <section id="v-set" class="hidden">
-    <h2>Высота полёта</h2>
-    <div class="set"><div class="seg" id="alt"></div><div class="x" style="font-size:13px;color:#8b98a8;padding-bottom:10px">Ниже 100 м используется ветер на 80 м, выше — на 120 м. Порывы пересчитываются с 10 м пропорционально.</div></div>
-    <h2>Пороги</h2>
+    <h2 data-t="language"></h2>
+    <div class="set"><div class="seg lang2" id="langSeg"><button data-l="en">English</button><button data-l="ru">Русский</button></div></div>
+    <h2 data-t="altitude"></h2>
+    <div class="set"><div class="seg" id="alt"></div><div data-t="altNote" style="font-size:13px;color:#8b98a8;padding-bottom:10px"></div></div>
+    <h2 data-t="thresholds"></h2>
     <div class="set" id="ths"></div>
-    <button class="btn" id="reset" style="width:100%">Сбросить пороги под DJI Mini 2</button>
-    <h2>Сохранённые места</h2>
+    <button class="btn" id="reset" style="width:100%" data-t="reset"></button>
+    <h2 data-t="saved"></h2>
     <div class="set" id="places"></div>
   </section>
 
-  <footer>Прогноз справочный. Перед полётом проверьте правила и запретные зоны.<br>Данные: Open-Meteo, NOAA SWPC</footer>
+  <footer><span data-t="disclaimer"></span><br><span data-t="sources"></span></footer>
 </main>
 
 <nav>
-  <button data-v="now" class="on"><b>◉</b>Сейчас</button>
-  <button data-v="days"><b>▦</b>7 дней</button>
-  <button data-v="set"><b>⚙</b>Настройки</button>
+  <button data-v="now" class="on"><b>◉</b><span data-t="navNow"></span></button>
+  <button data-v="days"><b>▦</b><span data-t="navDays"></span></button>
+  <button data-v="set"><b>⚙</b><span data-t="navSet"></span></button>
 </nav>
 
 <script>
 {
-/* ---------- хранилище ---------- */
+/* ---------- storage ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
           set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* ---------- пороги ---------- */
-// dir: 'hi' — плохо, когда значение большое (≤ok, ≤warn); 'lo' — плохо, когда маленькое (≥ok, ≥warn); 'kp' — строгое < ok, < warn
+/* ---------- translations ---------- */
+const I={
+en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',go:'Go',caution:'Caution',nogo:'No-go',dark:'Dark',
+ tapHint:'Tap an hour for details',windows7:'Flight windows, next 7 days',language:'Language',altitude:'Flight altitude',
+ altNote:'Below 100 m the 80 m wind is used, otherwise the 120 m wind. Gusts are scaled up from the 10 m value.',
+ thresholds:'Thresholds',reset:'Reset thresholds to DJI Mini 2 defaults',saved:'Saved places',
+ disclaimer:'Forecast is for reference only. Before flying, check local rules and no-fly zones.',sources:'Data: Open-Meteo, NOAA SWPC',
+ navNow:'Now',navDays:'7 days',navSet:'Settings',
+ v0:'Good to fly',v1:'Fly with caution',v2:'Don\'t fly',vDark:'Don\'t fly (dark)',allOk:'All parameters within limits',now:'Now',nowShort:'now',backNow:'← Back to current hour',
+ loading:'Loading…',getting:'Fetching forecast',noData:'No data',unavail:'Forecast unavailable',retry:'Retry',
+ rDark:'Dark (before sunrise / after sunset)',rWind:(v,a)=>`Wind ${v} m/s at ${a} m`,rGust:v=>`Gusts ${v} m/s`,rFreeze:v=>`Below 0 °C (${v} °C)`,
+ rCold:v=>`Cold, ${v} °C — battery drains faster`,rPop:v=>`Precipitation ${v}%`,rVis:v=>`Visibility ${v} km`,rKp:v=>`Kp ${v} — GPS/compass interference`,
+ nm:{wind:'Wind',gust:'Gusts',temp:'Temperature',pop:'Precipitation',vis:'Visibility',kp:'Kp',dark:'Dark'},
+ tWind:a=>`Wind at ${a} m`,tGust:'Gusts (estimate)',tDir:'Direction',tTemp:'Temperature',tPrec:'Precipitation',tCloud:'Cloud cover',tVis:'Visibility',tKp:'Kp index',tSun:'Sunrise / sunset',
+ ground:v=>`at ground ${v} m/s`,from:(c,d)=>`from ${c}, ${d}°`,noKp:'no forecast',geomag:'geomagnetic activity',light:'daylight',isDark:'dark',
+ ms:'m/s',km:'km',mm:'mm',
+ okHours:(n,w)=>`${n} h go · wind up to ${w} m/s`,noWin:'No “go” windows',dayPast:'Day is over',blocks:'Daytime limits: ',
+ dataFrom:'Data from ',localTime:'local time',refresh:'Refresh',
+ eOffline:'No network.',eTimeout:'Weather server did not respond in time.',eNet:'Weather server unreachable or no network.',eApi:m=>`Could not get forecast (${m}).`,
+ showCached:' Showing saved data.',noCache:' No saved data for this place yet. Check your connection and tap Retry.',kpNA:'Kp index unavailable — assessment ignores geomagnetic activity.',
+ min2:'Type at least 2 letters.',searching:'Searching…',notFound:q=>`Nothing found for “${q}”. Try another spelling.`,searchErr:on=>'Search unavailable: '+(on?'service error':'no network')+'.',
+ geoNo:'Your browser does not support geolocation. Use search instead.',geoWait:'Finding your location…',
+ geoDenied:'Location access denied. Allow it in site settings (lock icon in the address bar) or use search.',
+ geoTimeout:'Could not get your location in time. Move to an open area or use search.',geoUnavail:'Location unavailable. Turn on GPS or use search.',
+ gpsName:'My location',
+ thH:['Parameter','Go','Caution'],
+ par:{wind:'Wind at altitude',gust:'Gusts at altitude',temp:'Temperature',pop:'Precipitation chance',vis:'Visibility',kp:'Kp index'},
+ hHi:'Go ≤ A, caution ≤ B',hLo:'Go ≥ A, caution ≥ B',hKp:'Go < A, caution < B',
+ thGoAria:n=>`${n}: “go” limit`,thCauAria:n=>`${n}: “caution” limit`,
+ emptyPlaces:'Nothing here yet. Search for a place and tap ☆.',up:'Move up',del:'Remove',save:'Save place',unsave:'Remove from saved',
+ dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+ dayFmt:(w,d,m)=>`${w}, ${m} ${d}`,dec:'.',
+ rum:['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],
+ wc:{0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'}},
+ru:{search:'Поиск места…',myLoc:'Моё местоположение',hourly:'Почасовой прогноз, 48 ч',go:'Можно',caution:'Осторожно',nogo:'Нельзя',dark:'Темно',
+ tapHint:'Нажмите на час для деталей',windows7:'Окна для полёта на 7 дней',language:'Язык',altitude:'Высота полёта',
+ altNote:'Ниже 100 м используется ветер на 80 м, выше — на 120 м. Порывы пересчитываются с 10 м пропорционально.',
+ thresholds:'Пороги',reset:'Сбросить пороги под DJI Mini 2',saved:'Сохранённые места',
+ disclaimer:'Прогноз справочный. Перед полётом проверьте правила и запретные зоны.',sources:'Данные: Open-Meteo, NOAA SWPC',
+ navNow:'Сейчас',navDays:'7 дней',navSet:'Настройки',
+ v0:'Можно летать',v1:'Осторожно',v2:'Нельзя',vDark:'Нельзя (темно)',allOk:'Все параметры в норме',now:'Сейчас',nowShort:'сейчас',backNow:'← К текущему часу',
+ loading:'Загрузка…',getting:'Получаю прогноз',noData:'Нет данных',unavail:'Прогноз недоступен',retry:'Повторить',
+ rDark:'Темно (до восхода / после заката)',rWind:(v,a)=>`Ветер ${v} м/с на ${a} м`,rGust:v=>`Порывы ${v} м/с`,rFreeze:v=>`Ниже 0 °C (${v} °C)`,
+ rCold:v=>`Холодно, ${v} °C — батарея садится быстрее`,rPop:v=>`Осадки ${v} %`,rVis:v=>`Видимость ${v} км`,rKp:v=>`Kp ${v} — помехи GPS/компаса`,
+ nm:{wind:'Ветер',gust:'Порывы',temp:'Температура',pop:'Осадки',vis:'Видимость',kp:'Kp',dark:'Темно'},
+ tWind:a=>`Ветер на ${a} м`,tGust:'Порывы (оценка)',tDir:'Направление',tTemp:'Температура',tPrec:'Осадки',tCloud:'Облачность',tVis:'Видимость',tKp:'Kp-индекс',tSun:'Восход / закат',
+ ground:v=>`у земли ${v} м/с`,from:(c,d)=>`дует с ${c}, ${d}°`,noKp:'нет прогноза',geomag:'геомагнитная активность',light:'светло',isDark:'темно',
+ ms:'м/с',km:'км',mm:'мм',
+ okHours:(n,w)=>`${n} ч можно · ветер до ${w} м/с`,noWin:'Нет окон «Можно»',dayPast:'День прошёл',blocks:'Мешает днём: ',
+ dataFrom:'Данные от ',localTime:'время места',refresh:'Обновить',
+ eOffline:'Нет сети.',eTimeout:'Сервер погоды не ответил вовремя.',eNet:'Сервер погоды недоступен или нет сети.',eApi:m=>`Не удалось получить прогноз (${m}).`,
+ showCached:' Показаны сохранённые данные.',noCache:' Для этого места ещё нет сохранённых данных. Проверьте интернет и нажмите «Повторить».',kpNA:'Kp-индекс недоступен — оценка без учёта геомагнитной активности.',
+ min2:'Введите хотя бы 2 буквы.',searching:'Ищу…',notFound:q=>`Ничего не найдено по «${q}». Попробуйте другое написание.`,searchErr:on=>'Поиск недоступен: '+(on?'ошибка сервиса':'нет сети')+'.',
+ geoNo:'Браузер не поддерживает геолокацию. Найдите место через поиск.',geoWait:'Определяю местоположение…',
+ geoDenied:'Доступ к геолокации запрещён. Разрешите его в настройках сайта (значок замка в адресной строке) или найдите место через поиск.',
+ geoTimeout:'Не удалось определить местоположение за отведённое время. Выйдите на открытое место или используйте поиск.',geoUnavail:'Местоположение недоступно. Включите GPS на телефоне или используйте поиск.',
+ gpsName:'Моё местоположение',
+ thH:['Параметр','Можно','Осторожно'],
+ par:{wind:'Ветер на высоте',gust:'Порывы на высоте',temp:'Температура',pop:'Вероятность осадков',vis:'Видимость',kp:'Kp-индекс'},
+ hHi:'Можно ≤ A, осторожно ≤ B',hLo:'Можно ≥ A, осторожно ≥ B',hKp:'Можно < A, осторожно < B',
+ thGoAria:n=>`${n}: граница «можно»`,thCauAria:n=>`${n}: граница «осторожно»`,
+ emptyPlaces:'Пока пусто. Найдите место и нажмите ☆.',up:'Выше',del:'Удалить',save:'Сохранить место',unsave:'Убрать из сохранённых',
+ dow:['вс','пн','вт','ср','чт','пт','сб'],mon:['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],
+ dayFmt:(w,d,m)=>`${w}, ${d} ${m}`,dec:',',
+ rum:['С','ССВ','СВ','ВСВ','В','ВЮВ','ЮВ','ЮЮВ','Ю','ЮЮЗ','ЮЗ','ЗЮЗ','З','ЗСЗ','СЗ','ССЗ'],
+ wc:{0:'Ясно',1:'Преим. ясно',2:'Перем. облачность',3:'Пасмурно',45:'Туман',48:'Изморозь, туман',51:'Морось',53:'Морось',55:'Сильная морось',56:'Ледяная морось',57:'Ледяная морось',61:'Слабый дождь',63:'Дождь',65:'Сильный дождь',66:'Ледяной дождь',67:'Ледяной дождь',71:'Слабый снег',73:'Снег',75:'Сильный снег',77:'Снежная крупа',80:'Ливень',81:'Ливень',82:'Сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'}}
+};
+let LANG=LS.get('lang','en'); if(!I[LANG])LANG='en';
+const L=()=>I[LANG];
+
+/* ---------- thresholds ---------- */
+// dir: 'hi' — worse when high (≤go, ≤caution); 'lo' — worse when low (≥go, ≥caution); 'kp' — strict < go, < caution
 const DEF={wind:[6,8],gust:[8,10],temp:[5,0],pop:[20,40],vis:[5,3],kp:[4,5]};
-const PAR=[
- {k:'wind',n:'Ветер на высоте',u:'м/с',dir:'hi',h:'Можно ≤ A, осторожно ≤ B'},
- {k:'gust',n:'Порывы на высоте',u:'м/с',dir:'hi',h:'Можно ≤ A, осторожно ≤ B'},
- {k:'temp',n:'Температура',u:'°C',dir:'lo',h:'Можно ≥ A, осторожно ≥ B'},
- {k:'pop',n:'Вероятность осадков',u:'%',dir:'hi',h:'Можно ≤ A, осторожно ≤ B'},
- {k:'vis',n:'Видимость',u:'км',dir:'lo',h:'Можно ≥ A, осторожно ≥ B'},
- {k:'kp',n:'Kp-индекс',u:'',dir:'kp',h:'Можно < A, осторожно < B'}];
-const PRESET=[
- {name:'Тбилиси',lat:41.6941,lon:44.8337,sub:'Грузия'},
- {name:'Рустави',lat:41.5495,lon:44.9932,sub:'Грузия'},
- {name:'Цалка',lat:41.5946,lon:44.0884,sub:'Грузия'},
- {name:'Батуми',lat:41.6168,lon:41.6367,sub:'Грузия'}];
+const PAR=[{k:'wind',u:'ms',dir:'hi'},{k:'gust',u:'ms',dir:'hi'},{k:'temp',u:'°C',dir:'lo'},{k:'pop',u:'%',dir:'hi'},{k:'vis',u:'km',dir:'lo'},{k:'kp',u:'',dir:'kp'}];
+
+/* ---------- default places (names translated by id) ---------- */
+const PN={nyc:{en:'New York',ru:'Нью-Йорк',sen:'USA',sru:'США'},par:{en:'Paris',ru:'Париж',sen:'France',sru:'Франция'},
+          sha:{en:'Shanghai',ru:'Шанхай',sen:'China',sru:'Китай'},rio:{en:'Rio de Janeiro',ru:'Рио-де-Жанейро',sen:'Brazil',sru:'Бразилия'},
+          gps:{en:'My location',ru:'Моё местоположение',sen:'GPS',sru:'GPS'}};
+const PRESET=[{id:'nyc',lat:40.7128,lon:-74.0060},{id:'par',lat:48.8566,lon:2.3522},{id:'sha',lat:31.2304,lon:121.4737},{id:'rio',lat:-22.9068,lon:-43.1729}];
+const pName=p=>p.id&&PN[p.id]?PN[p.id][LANG]:p.name;
+const pSub=p=>p.id&&PN[p.id]?PN[p.id][LANG==='ru'?'sru':'sen']:(p.sub||'');
+// migrate earlier default lists (Georgia, or Russian-named world cities) to the new id-based presets
+{const OLDS=[['Тбилиси','Рустави','Цалка','Батуми'],['Нью-Йорк','Париж','Шанхай','Рио-де-Жанейро']],st=LS.get('places',null),c=LS.get('cur',null);
+ if(st&&st.length===4&&OLDS.some(o=>st.every((p,i)=>!p.id&&p.name===o[i]))){LS.set('places',PRESET);if(c&&!c.id&&OLDS.flat().includes(c.name))LS.set('cur',PRESET[0])}
+ else if(st){const R=OLDS[1],ids=['nyc','par','sha','rio'];let ch=false;st.forEach(p=>{const j=R.indexOf(p.name);if(!p.id&&j>=0){p.id=ids[j];ch=true}});if(ch)LS.set('places',st)}
+ if(c&&!c.id){const j=OLDS[1].indexOf(c.name);if(j>=0){c.id=['nyc','par','sha','rio'][j];LS.set('cur',c)}else if(c.name==='Моё местоположение'){c.id='gps';LS.set('cur',c)}}}
 
 let S={th:Object.assign({},DEF,LS.get('th',{})),alt:LS.get('alt',120),places:LS.get('places',null)||PRESET.slice(),cur:LS.get('cur',null)};
 if(!S.cur)S.cur=S.places[0]||PRESET[0];
-let DATA=null, KP=null, SEL=null, VIEW='now';
+let DATA=null, KP=null, SEL=null, VIEW='now', LOADING=true, FAILED=false;
 
-/* ---------- утилиты ---------- */
+/* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const r1=v=>v==null||isNaN(v)?'—':(Math.round(v*10)/10).toString().replace('.',',');
+const r1=v=>v==null||isNaN(v)?'—':(Math.round(v*10)/10).toString().replace('.',L().dec);
 const r0=v=>v==null||isNaN(v)?'—':Math.round(v).toString();
-// локальное время места в виде «псевдо-UTC» миллисекунд
-const pl=s=>{const m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(s);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):NaN};
+const pl=s=>{const m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(s);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):NaN}; // place-local time as pseudo-UTC ms
 const hhmm=ms=>{const d=new Date(ms);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
-const DOW=['вс','пн','вт','ср','чт','пт','сб'],MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-const dayLbl=ms=>{const d=new Date(ms);return DOW[d.getUTCDay()]+', '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
-const RUM=['С','ССВ','СВ','ВСВ','В','ВЮВ','ЮВ','ЮЮВ','Ю','ЮЮЗ','ЮЗ','ЗЮЗ','З','ЗСЗ','СЗ','ССЗ'];
-const compass=d=>d==null?'—':RUM[Math.round(((d%360)+360)%360/22.5)%16];
-const WC={0:'Ясно',1:'Преим. ясно',2:'Перем. облачность',3:'Пасмурно',45:'Туман',48:'Изморозь, туман',51:'Морось',53:'Морось',55:'Сильная морось',56:'Ледяная морось',57:'Ледяная морось',61:'Слабый дождь',63:'Дождь',65:'Сильный дождь',66:'Ледяной дождь',67:'Ледяной дождь',71:'Слабый снег',73:'Снег',75:'Сильный снег',77:'Снежная крупа',80:'Ливень',81:'Ливень',82:'Сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'};
+const dayLbl=ms=>{const d=new Date(ms);return L().dayFmt(L().dow[d.getUTCDay()],d.getUTCDate(),L().mon[d.getUTCMonth()])};
+const compass=d=>d==null?'—':L().rum[Math.round(((d%360)+360)%360/22.5)%16];
+const unit=u=>u==='ms'?L().ms:u==='km'?L().km:u;
 
 function grade(k,v){
   if(v==null||isNaN(v))return null;
@@ -191,42 +264,36 @@ function grade(k,v){
   return v<a?0:v<b?1:2;
 }
 
-/* ---------- расчёт часа ---------- */
-function kpAt(utcMs){
-  if(!KP)return null;
-  for(const e of KP)if(utcMs>=e.t&&utcMs<e.t+3*3600e3)return e.kp;
-  return null;
-}
+/* ---------- per-hour calculation ---------- */
+function kpAt(utcMs){if(!KP)return null;for(const e of KP)if(utcMs>=e.t&&utcMs<e.t+3*3600e3)return e.kp;return null}
 function hourRow(i){
-  const H=DATA.wx.hourly,off=(DATA.wx.utc_offset_seconds||0)*1000;
+  const H=DATA.wx.hourly,off=(DATA.wx.utc_offset_seconds||0)*1000,T=L();
   const t=pl(H.time[i]);
   const w10=H.wind_speed_10m[i],g10=H.wind_gusts_10m[i];
-  const hiAlt=S.alt>=100;
+  const hiAlt=S.alt>=100,altM=hiAlt?120:80;
   let wa=hiAlt?H.wind_speed_120m?.[i]:H.wind_speed_80m?.[i];
   if(wa==null)wa=hiAlt?H.wind_speed_80m?.[i]:H.wind_speed_120m?.[i];
   if(wa==null)wa=w10;
   let gust=null;
-  if(g10!=null){gust=(w10!=null&&w10>=0.5&&wa!=null)?g10/w10*wa:g10; if(wa!=null)gust=Math.max(gust,wa)}
+  if(g10!=null){gust=(w10!=null&&w10>=0.5&&wa!=null)?g10/w10*wa:g10;if(wa!=null)gust=Math.max(gust,wa)}
   const visKm=H.visibility?.[i]==null?null:H.visibility[i]/1000;
-  // светлое время: середина часа между восходом и закатом своего дня
   const dk=H.time[i].slice(0,10),D=DATA.wx.daily,di=D.time.indexOf(dk);
   const sr=di>=0?pl(D.sunrise[di]):NaN,ss=di>=0?pl(D.sunset[di]):NaN;
-  const mid=t+30*60e3, day=isNaN(sr)?true:(mid>=sr&&mid<=ss);
+  const mid=t+30*60e3,day=isNaN(sr)?true:(mid>=sr&&mid<=ss);
   const kp=kpAt(t-off);
-  const r={i,t,time:H.time[i],wind:wa,gust,dir:H.wind_direction_120m?.[i],temp:H.temperature_2m[i],pop:H.precipitation_probability?.[i],
-    pr:H.precipitation?.[i],cloud:H.cloud_cover?.[i],vis:visKm,code:H.weather_code?.[i],kp,day,sr,ss};
+  const r={i,t,wind:wa,gust,dir:H.wind_direction_120m?.[i],temp:H.temperature_2m[i],pop:H.precipitation_probability?.[i],
+    pr:H.precipitation?.[i],cloud:H.cloud_cover?.[i],vis:visKm,code:H.weather_code?.[i],kp,day,sr,ss,altM};
   r.g={wind:grade('wind',wa),gust:grade('gust',gust),temp:grade('temp',r.temp),pop:grade('pop',r.pop),vis:grade('vis',visKm),kp:grade('kp',kp),day:day?0:2};
   r.s=Math.max(...Object.values(r.g).filter(v=>v!=null));
   const R=[];
-  if(!day)R.push({s:2,k:'Темно',t:'Темно (до восхода / после заката)'});
-  const NM={wind:'Ветер',gust:'Порывы',pop:'Осадки',vis:'Видимость',kp:'Kp'};
-  const add=(k,txt)=>{if(r.g[k]>0)R.push({s:r.g[k],k:NM[k],t:txt})};
-  add('wind','Ветер '+r1(wa)+' м/с на '+(hiAlt?120:80)+' м');
-  add('gust','Порывы '+r1(gust)+' м/с');
-  if(r.g.temp>0)R.push({s:r.g.temp,k:'Температура',t:r.temp<0?'Ниже 0 °C ('+r1(r.temp)+' °C)':'Холодно, '+r1(r.temp)+' °C — батарея садится быстрее'});
-  add('pop','Осадки '+r0(r.pop)+' %');
-  add('vis','Видимость '+r1(visKm)+' км');
-  add('kp','Kp '+r1(kp)+' — помехи GPS/компаса');
+  if(!day)R.push({s:2,k:'dark',t:T.rDark});
+  const add=(k,txt)=>{if(r.g[k]>0)R.push({s:r.g[k],k,t:txt})};
+  add('wind',T.rWind(r1(wa),altM));
+  add('gust',T.rGust(r1(gust)));
+  add('temp',r.temp<0?T.rFreeze(r1(r.temp)):T.rCold(r1(r.temp)));
+  add('pop',T.rPop(r0(r.pop)));
+  add('vis',T.rVis(r1(visKm)));
+  add('kp',T.rKp(r1(kp)));
   r.reasons=R.sort((a,b)=>b.s-a.s);
   return r;
 }
@@ -236,43 +303,52 @@ function curIndex(){
   return idx;
 }
 
-/* ---------- отрисовка ---------- */
-const VT=['Можно летать','Осторожно','Нельзя'];
+/* ---------- rendering ---------- */
 const arrowSvg=d=>`<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${(d||0)+180}deg)"><path d="M12 2l6 16-6-4-6 4z" fill="currentColor"/></svg>`;
 
+function renderStatic(){
+  const T=L();document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T[e.dataset.t]});
+  $('q').placeholder=T.search;$('geo').setAttribute('aria-label',T.myLoc);
+  $('langBtn').textContent=LANG==='en'?'RU':'EN';
+  $('langBtn').setAttribute('aria-label',LANG==='en'?'Переключить на русский':'Switch to English');
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+}
+function renderVerdictPlaceholder(){
+  const T=L(),v=$('verdict');v.className='verdict sx';
+  if(FAILED){v.innerHTML=`<div class="when">${esc(T.noData)}</div><div class="big">${esc(T.unavail)}</div><button class="back" id="retry">${esc(T.retry)}</button>`;$('retry').onclick=load}
+  else v.innerHTML=`<div class="when">${esc(T.loading)}</div><div class="big"><span class="spin"></span>${esc(T.getting)}</div>`;
+}
 function render(){
-  if(!DATA)return;
-  const ci=curIndex(), si=SEL==null?ci:SEL, r=hourRow(si);
-  // вердикт
-  const when=(SEL==null?'Сейчас, ':'')+dayLbl(r.t)+', '+hhmm(r.t);
+  if(!DATA){renderVerdictPlaceholder();return}
+  const T=L(),ci=curIndex(),si=SEL==null?ci:SEL,r=hourRow(si),H=DATA.wx.hourly;
+  const when=(SEL==null?T.now+', ':'')+dayLbl(r.t)+', '+hhmm(r.t);
   const v=$('verdict');v.className='verdict s'+r.s;
-  v.innerHTML=`<div class="when">${esc(when)}</div><div class="big">${r.s===2&&!r.day?'Нельзя (темно)':VT[r.s]}</div>`+
-   (r.reasons.length?'<ul>'+r.reasons.map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'<ul><li>Все параметры в норме</li></ul>')+
-   (SEL!=null?'<button class="back" id="backNow">← К текущему часу</button>':'');
+  v.innerHTML=`<div class="when">${esc(when)}</div><div class="big">${esc(r.s===2&&!r.day?T.vDark:T['v'+r.s])}</div>`+
+   '<ul>'+(r.reasons.length?r.reasons.map(x=>'<li>'+esc(x.t)+'</li>').join(''):'<li>'+esc(T.allOk)+'</li>')+'</ul>'+
+   (SEL!=null?`<button class="back" id="backNow">${esc(T.backNow)}</button>`:'');
   const b=$('backNow');if(b)b.onclick=()=>{SEL=null;render()};
-  // плитки
-  const T=(cls,l,v,x)=>`<div class="tile ${cls==null?'sn':'s'+cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="x">${x||''}</div></div>`;
+  const Tl=(cls,l,v,x)=>`<div class="tile ${cls==null?'sn':'s'+cls}"><div class="l">${esc(l)}</div><div class="v">${v}</div><div class="x">${x||''}</div></div>`;
+  const u=s=>` <small>${esc(s)}</small>`;
   $('tiles').innerHTML=[
-    T(r.g.wind,'Ветер на '+(S.alt>=100?120:80)+' м',r1(r.wind)+' <small>м/с</small>','у земли '+r1(DATA.wx.hourly.wind_speed_10m[si])+' м/с'),
-    T(r.g.gust,'Порывы (оценка)',r1(r.gust)+' <small>м/с</small>','у земли '+r1(DATA.wx.hourly.wind_gusts_10m[si])+' м/с'),
-    T(null,'Направление',arrowSvg(r.dir)+' '+compass(r.dir),'дует с '+compass(r.dir)+', '+r0(r.dir)+'°'),
-    T(r.g.temp,'Температура',r1(r.temp)+' <small>°C</small>',''),
-    T(r.g.pop,'Осадки',r0(r.pop)+' <small>%</small>',(r.pr!=null?r1(r.pr)+' мм · ':'')+esc(WC[r.code]||'')),
-    T(null,'Облачность',r0(r.cloud)+' <small>%</small>',''),
-    T(r.g.vis,'Видимость',(r.vis!=null&&r.vis>=20?'20+':r1(r.vis))+' <small>км</small>',''),
-    T(r.g.kp,'Kp-индекс',r1(r.kp),r.kp==null?'нет прогноза':'геомагнитная активность'),
-    T(r.g.day,'Восход / закат',(isNaN(r.sr)?'—':hhmm(r.sr))+' <small>/</small> '+(isNaN(r.ss)?'—':hhmm(r.ss)),r.day?'светло':'темно')
+    Tl(r.g.wind,T.tWind(r.altM),r1(r.wind)+u(T.ms),esc(T.ground(r1(H.wind_speed_10m[si])))),
+    Tl(r.g.gust,T.tGust,r1(r.gust)+u(T.ms),esc(T.ground(r1(H.wind_gusts_10m[si])))),
+    Tl(null,T.tDir,arrowSvg(r.dir)+' '+esc(compass(r.dir)),esc(T.from(compass(r.dir),r0(r.dir)))),
+    Tl(r.g.temp,T.tTemp,r1(r.temp)+u('°C'),''),
+    Tl(r.g.pop,T.tPrec,r0(r.pop)+u('%'),(r.pr!=null?esc(r1(r.pr)+' '+T.mm)+' · ':'')+esc(T.wc[r.code]||'')),
+    Tl(null,T.tCloud,r0(r.cloud)+u('%'),''),
+    Tl(r.g.vis,T.tVis,(r.vis!=null&&r.vis>=20?'20+':r1(r.vis))+u(T.km),''),
+    Tl(r.g.kp,T.tKp,r1(r.kp),esc(r.kp==null?T.noKp:T.geomag)),
+    Tl(r.g.day,T.tSun,(isNaN(r.sr)?'—':hhmm(r.sr))+u('/')+' '+(isNaN(r.ss)?'—':hhmm(r.ss)),esc(r.day?T.light:T.isDark))
   ].join('');
-  // лента 48 ч
-  const H=DATA.wx.hourly,end=Math.min(H.time.length,ci+48);let html='';
+  const end=Math.min(H.time.length,ci+48),VT=[T.go,T.caution,T.nogo];let html='';
   for(let i=ci;i<end;i++){const h=hourRow(i),hr=new Date(h.t).getUTCHours();
-    html+=`<button class="hr${i===si?' sel':''}" data-i="${i}" aria-label="${esc(dayLbl(h.t)+' '+hhmm(h.t)+': '+VT[h.s])}"><div class="d">${i===ci?'сейчас':hr===0?esc(dayLbl(h.t).split(',')[0]):''}</div><div class="t">${hhmm(h.t)}</div><div class="b s${h.s}"></div><div class="w">${r1(h.wind)}</div></button>`}
+    html+=`<button class="hr${i===si?' sel':''}" data-i="${i}" aria-label="${esc(dayLbl(h.t)+' '+hhmm(h.t)+': '+VT[h.s])}"><div class="d">${i===ci?esc(T.nowShort):hr===0?esc(T.dow[new Date(h.t).getUTCDay()]):''}</div><div class="t">${hhmm(h.t)}</div><div class="b s${h.s}"></div><div class="w">${r1(h.wind)}</div></button>`}
   $('strip').innerHTML=html;
-  // 7 дней
   renderDays();
 }
 function renderDays(){
-  const H=DATA.wx.hourly,ci=curIndex(),byDay={};
+  const T=L(),H=DATA.wx.hourly,ci=curIndex(),byDay={};
   for(let i=0;i<H.time.length;i++){const k=H.time[i].slice(0,10);(byDay[k]=byDay[k]||[]).push(i)}
   let out='';
   for(const k of Object.keys(byDay)){
@@ -280,50 +356,57 @@ function renderDays(){
     const bar=rows.map(r=>`<i class="${r.i<ci?'':!r.day?'night':'s'+r.s}" style="${r.i<ci?'opacity:.25':''}" title="${hhmm(r.t)}"></i>`).join('');
     const wins=[];let st=null;
     rows.forEach((r,j)=>{const ok=r.s===0&&r.i>=ci;if(ok&&st==null)st=r;if((!ok||j===rows.length-1)&&st!=null){const last=ok?r:rows[j-1];let e=last.t+3600e3;if(!isNaN(last.ss)&&e>last.ss)e=last.ss;wins.push(hhmm(st.t)+'–'+hhmm(e));st=null}});
-    // главные причины дня (светлое время)
     const cnt={};rows.filter(r=>r.day&&r.i>=ci&&r.s>0).forEach(r=>r.reasons.forEach(x=>{cnt[x.k]=(cnt[x.k]||0)+1}));
-    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
-    const mx=Math.max(...rows.filter(r=>r.day).map(r=>r.wind||0));
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>T.nm[e[0]]);
+    const mx=Math.max(0,...rows.filter(r=>r.day).map(r=>r.wind||0));
     const okH=rows.filter(r=>r.s===0&&r.i>=ci).length;
-    out+=`<div class="day"><div class="hd"><b>${esc(dayLbl(pl(k+'T00:00')))}</b><span>${okH} ч можно · ветер до ${r1(mx)} м/с</span></div>
+    out+=`<div class="day"><div class="hd"><b>${esc(dayLbl(pl(k+'T00:00')))}</b><span>${esc(T.okHours(okH,r1(mx)))}</span></div>
       <div class="bar">${bar}</div><div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-      <div class="wins">${wins.length?wins.map(w=>'<span>'+w+'</span>').join(''):past===rows.length?'<em>День прошёл</em>':'<em>Нет окон «Можно»</em>'}</div>
-      ${top.length&&past<rows.length?'<div class="why">Мешает днём: '+esc(top.join(', '))+'</div>':''}</div>`;
+      <div class="wins">${wins.length?wins.map(w=>'<span>'+w+'</span>').join(''):'<em>'+esc(past===rows.length?T.dayPast:T.noWin)+'</em>'}</div>
+      ${top.length&&past<rows.length?'<div class="why">'+esc(T.blocks+top.join(', '))+'</div>':''}</div>`;
   }
   $('days').innerHTML=out;
 }
+const same=(a,b)=>Math.abs(a.lat-b.lat)<1e-3&&Math.abs(a.lon-b.lon)<1e-3;
 function renderPlace(){
-  $('pname').textContent=S.cur.name;
+  const T=L();$('pname').textContent=pName(S.cur);
   const saved=S.places.some(p=>same(p,S.cur));
   $('star').textContent=saved?'★':'☆';$('star').classList.toggle('on',saved);
-  $('star').setAttribute('aria-label',saved?'Убрать из сохранённых':'Сохранить место');
-  $('chips').innerHTML=S.places.map((p,i)=>`<button data-i="${i}" class="${same(p,S.cur)?'cur':''}">${esc(p.name)}</button>`).join('');
+  $('star').setAttribute('aria-label',saved?T.unsave:T.save);
+  $('chips').innerHTML=S.places.map((p,i)=>`<button data-i="${i}" class="${same(p,S.cur)?'cur':''}">${esc(pName(p))}</button>`).join('');
 }
-const same=(a,b)=>Math.abs(a.lat-b.lat)<1e-3&&Math.abs(a.lon-b.lon)<1e-3;
-
 function renderSettings(){
-  $('alt').innerHTML=[50,80,120].map(a=>`<button data-a="${a}" class="${S.alt===a?'on':''}">${a} м</button>`).join('');
-  $('ths').innerHTML='<div class="th h"><span>Параметр</span><span>Можно</span><span>Осторожно</span></div>'+
-    PAR.map(p=>`<div class="th"><span>${p.n}${p.u?', <span style="white-space:nowrap">'+p.u+'</span>':''}<small>${p.h}</small></span>
-      <input type="number" inputmode="decimal" step="any" data-k="${p.k}" data-j="0" value="${S.th[p.k][0]}" aria-label="${p.n}: граница «можно»">
-      <input type="number" inputmode="decimal" step="any" data-k="${p.k}" data-j="1" value="${S.th[p.k][1]}" aria-label="${p.n}: граница «осторожно»"></div>`).join('');
-  $('places').innerHTML=S.places.length?S.places.map((p,i)=>`<div class="pl"><span>${esc(p.name)}<br><small>${esc(p.sub||'')} ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small></span>
-    <button data-up="${i}" aria-label="Выше">↑</button><button data-del="${i}" aria-label="Удалить">✕</button></div>`).join(''):'<div class="pl"><span><small>Пока пусто. Найдите место и нажмите ☆.</small></span></div>';
+  const T=L();
+  $('alt').innerHTML=[50,80,120].map(a=>`<button data-a="${a}" class="${S.alt===a?'on':''}">${a} ${LANG==='ru'?'м':'m'}</button>`).join('');
+  const hint={hi:T.hHi,lo:T.hLo,kp:T.hKp};
+  $('ths').innerHTML=`<div class="th h"><span>${esc(T.thH[0])}</span><span>${esc(T.thH[1])}</span><span>${esc(T.thH[2])}</span></div>`+
+    PAR.map(p=>{const n=T.par[p.k],us=unit(p.u);return `<div class="th"><span>${esc(n)}${us?', <span style="white-space:nowrap">'+esc(us)+'</span>':''}<small>${esc(hint[p.dir])}</small></span>
+      <input type="number" inputmode="decimal" step="any" data-k="${p.k}" data-j="0" value="${S.th[p.k][0]}" aria-label="${esc(T.thGoAria(n))}">
+      <input type="number" inputmode="decimal" step="any" data-k="${p.k}" data-j="1" value="${S.th[p.k][1]}" aria-label="${esc(T.thCauAria(n))}"></div>`}).join('');
+  $('places').innerHTML=S.places.length?S.places.map((p,i)=>`<div class="pl"><span>${esc(pName(p))}<br><small>${esc(pSub(p))} ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small></span>
+    <button data-up="${i}" aria-label="${esc(T.up)}">↑</button><button data-del="${i}" aria-label="${esc(T.del)}">✕</button></div>`).join(''):`<div class="pl"><span><small>${esc(T.emptyPlaces)}</small></span></div>`;
+}
+function renderAll(){renderStatic();renderPlace();renderSettings();render();showStamp();if(MSG)msg(MSG.key,MSG.kind,MSG.arg)}
+
+/* ---------- messages (stored by key so they re-translate) ---------- */
+let MSG=null;
+function msg(key,kind,arg){
+  MSG=key?{key,kind,arg}:null;
+  if(!key){$('msgs').innerHTML='';return}
+  const T=L(),parts=Array.isArray(key)?key:[key];
+  const text=parts.map(k=>{const v=T[k];return typeof v==='function'?v(arg):v}).join('');
+  $('msgs').innerHTML=`<div class="msg ${kind||''}">${esc(text)}</div>`;
 }
 
-/* ---------- сообщения ---------- */
-function msg(text,kind){$('msgs').innerHTML=text?`<div class="msg ${kind||''}">${esc(text)}</div>`:''}
-
-/* ---------- загрузка ---------- */
+/* ---------- loading ---------- */
 const HOURLY='temperature_2m,precipitation_probability,precipitation,cloud_cover,visibility,weather_code,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_direction_120m,wind_gusts_10m';
 const ckey=p=>'cache:'+p.lat.toFixed(3)+','+p.lon.toFixed(3);
-
 function parseKp(j){
   if(!Array.isArray(j))return null;
   const out=[];
   for(const e of j){
     let t,k;
-    if(Array.isArray(e)){if(e[0]==='time_tag')continue;t=e[0];k=e[1]}  // старый формат: массив массивов с заголовком
+    if(Array.isArray(e)){if(e[0]==='time_tag')continue;t=e[0];k=e[1]}   // legacy format: array of arrays with header row
     else{t=e.time_tag;k=e.kp}
     const ms=Date.parse(String(t).replace(' ','T')+(/[zZ+]/.test(String(t).slice(10))?'':'Z'));
     k=parseFloat(k);if(!isNaN(ms)&&!isNaN(k))out.push({t:ms,kp:k});
@@ -335,13 +418,13 @@ async function getJSON(url,ms){
   try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
   finally{clearTimeout(tm)}
 }
-let loadSeq=0;
+let loadSeq=0,STALE=false;
 async function load(){
-  const p=S.cur,seq=++loadSeq;SEL=null;
+  const p=S.cur,seq=++loadSeq;SEL=null;FAILED=false;
   const cached=LS.get(ckey(p),null);
-  if(cached){DATA=cached;KP=cached.kp||LS.get('kp',null)?.data||null;showStamp(true);render()}
-  else{DATA=null;$('verdict').className='verdict sx';$('verdict').innerHTML='<div class="when">Загрузка…</div><div class="big"><span class="spin"></span>Получаю прогноз</div>';$('tiles').innerHTML='';$('strip').innerHTML='';$('days').innerHTML=''}
-  msg('');
+  if(cached){DATA=cached;KP=cached.kp||LS.get('kp',null)?.data||null;STALE=true}
+  else{DATA=null;$('tiles').innerHTML='';$('strip').innerHTML='';$('days').innerHTML=''}
+  showStamp();render();msg(null);
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=${HOURLY}&daily=sunrise,sunset&wind_speed_unit=ms&timezone=auto&forecast_days=7`;
   const [w,k]=await Promise.allSettled([getJSON(url),getJSON('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')]);
   if(seq!==loadSeq)return;
@@ -350,58 +433,58 @@ async function load(){
   if(!kp)kp=LS.get('kp',null)?.data||null;
   KP=kp;
   if(w.status==='fulfilled'&&w.value&&w.value.hourly&&w.value.hourly.time){
-    DATA={ts:Date.now(),wx:w.value,kp};LS.set(ckey(p),DATA);showStamp(false);render();
-    if(!kp)msg('Kp-индекс недоступен — оценка без учёта геомагнитной активности.','info');
+    DATA={ts:Date.now(),wx:w.value,kp};LS.set(ckey(p),DATA);STALE=false;showStamp();render();
+    if(!kp)msg('kpNA','info');
   }else{
-    const off=!navigator.onLine;
-    const why=off?'Нет сети.':(w.reason&&w.reason.name==='AbortError'?'Сервер погоды не ответил вовремя.':(w.reason instanceof TypeError?'Сервер погоды недоступен или нет сети.':'Не удалось получить прогноз ('+(w.reason?.message||w.value?.reason||'ошибка API')+').'));
-    if(DATA){msg(why+' Показаны сохранённые данные.','');showStamp(true);render()}
-    else{msg(why+' Для этого места ещё нет сохранённых данных. Проверьте интернет и нажмите «Повторить».','err');
-      $('verdict').className='verdict sx';$('verdict').innerHTML='<div class="when">Нет данных</div><div class="big">Прогноз недоступен</div><button class="back" id="retry">Повторить</button>';
-      $('retry').onclick=load}
+    const why=!navigator.onLine?'eOffline':w.reason&&w.reason.name==='AbortError'?'eTimeout':w.reason instanceof TypeError?'eNet':'eApi';
+    const arg=w.reason?.message||w.value?.reason||'API error';
+    if(DATA){msg([why,'showCached'],'',arg);showStamp();render()}
+    else{FAILED=true;msg([why,'noCache'],'err',arg);render()}
   }
 }
-function showStamp(old){
+function showStamp(){
   if(!DATA){$('stamp').textContent='';return}
-  const d=new Date(DATA.ts),today=new Date().toDateString()===d.toDateString();
+  const T=L(),d=new Date(DATA.ts),today=new Date().toDateString()===d.toDateString();
   const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  $('stamp').innerHTML=(old?'⚠ ':'')+'Данные от '+(today?'':d.getDate()+' '+MON[d.getMonth()]+' ')+t+(DATA.wx.timezone?' · время места ('+esc(DATA.wx.timezone_abbreviation||DATA.wx.timezone)+')':'')+' · <a href="#" id="refresh" style="color:#38bdf8">Обновить</a>';
+  const dd=today?'':(LANG==='ru'?d.getDate()+' '+T.mon[d.getMonth()]:T.mon[d.getMonth()]+' '+d.getDate())+' ';
+  $('stamp').innerHTML=(STALE?'⚠ ':'')+esc(T.dataFrom+dd+t)+(DATA.wx.timezone?' · '+esc(T.localTime+' ('+(DATA.wx.timezone_abbreviation||DATA.wx.timezone)+')'):'')+` · <a href="#" id="refresh" style="color:#38bdf8">${esc(T.refresh)}</a>`;
   $('refresh').onclick=e=>{e.preventDefault();load()};
 }
 
-/* ---------- действия ---------- */
-function setPlace(p){S.cur={name:p.name,lat:+p.lat,lon:+p.lon,sub:p.sub||''};LS.set('cur',S.cur);renderPlace();load()}
+/* ---------- actions ---------- */
+function setPlace(p){S.cur=Object.assign({},p,{lat:+p.lat,lon:+p.lon});LS.set('cur',S.cur);renderPlace();load()}
 function savePlaces(){LS.set('places',S.places);renderPlace();renderSettings()}
+function setLang(l){if(!I[l]||l===LANG)return;LANG=l;LS.set('lang',l);$('results').classList.add('hidden');renderAll()}
 
+$('langBtn').onclick=()=>setLang(LANG==='en'?'ru':'en');
+$('langSeg').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
 $('star').onclick=()=>{const i=S.places.findIndex(p=>same(p,S.cur));if(i>=0)S.places.splice(i,1);else S.places.push(S.cur);savePlaces()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)setPlace(S.places[+b.dataset.i])};
 $('strip').onclick=e=>{const b=e.target.closest('.hr');if(!b)return;const i=+b.dataset.i;SEL=i===curIndex()?null:i;render();window.scrollTo({top:0,behavior:'smooth'})};
 
 let qt;
 async function search(){
-  const q=$('q').value.trim(),box=$('results');
-  if(q.length<2){box.classList.add('hidden');if(q.length)msg('Введите хотя бы 2 буквы.','info');return}
-  box.classList.remove('hidden');box.innerHTML='<button disabled><span class="spin"></span>Ищу…</button>';
+  const T=L(),q=$('q').value.trim(),box=$('results');
+  if(q.length<2){box.classList.add('hidden');if(q.length)msg('min2','info');return}
+  box.classList.remove('hidden');box.innerHTML=`<button disabled><span class="spin"></span>${esc(T.searching)}</button>`;
   try{
-    const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ru&format=json&name='+encodeURIComponent(q));
+    const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language='+LANG+'&name='+encodeURIComponent(q));
     const res=j.results||[];
-    if(!res.length){box.innerHTML='<button disabled>Ничего не найдено по «'+esc(q)+'». Попробуйте по-английски или другое написание.</button>';return}
+    if(!res.length){box.innerHTML=`<button disabled>${esc(T.notFound(q))}</button>`;return}
     box.innerHTML=res.map((r,i)=>`<button data-i="${i}"><b>${esc(r.name)}</b><br><small>${esc([r.admin1,r.country].filter(Boolean).join(', '))}</small></button>`).join('');
     box.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=res[+b.dataset.i];
       box.classList.add('hidden');$('q').value='';setPlace({name:r.name,lat:r.latitude,lon:r.longitude,sub:[r.admin1,r.country].filter(Boolean).join(', ')})};
-  }catch(err){box.innerHTML='<button disabled>Поиск недоступен: '+(navigator.onLine?'ошибка сервиса':'нет сети')+'.</button>'}
+  }catch(err){box.innerHTML=`<button disabled>${esc(T.searchErr(navigator.onLine))}</button>`}
 }
 $('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(search,450)});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qt);search();$('q').blur()}});
 
 $('geo').onclick=()=>{
-  if(!navigator.geolocation){msg('Браузер не поддерживает геолокацию. Найдите место через поиск.','err');return}
-  msg('Определяю местоположение…','info');
+  if(!navigator.geolocation){msg('geoNo','err');return}
+  msg('geoWait','info');
   navigator.geolocation.getCurrentPosition(
-    pos=>{msg('');setPlace({name:'Моё местоположение',lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4),sub:'GPS'})},
-    err=>{msg(err.code===1?'Доступ к геолокации запрещён. Разрешите его в настройках сайта (значок замка в адресной строке) или найдите место через поиск.':
-            err.code===3?'Не удалось определить местоположение за отведённое время. Выйдите на открытое место или используйте поиск.':
-            'Местоположение недоступно. Включите GPS на телефоне или используйте поиск.','err')},
+    pos=>{msg(null);setPlace({id:'gps',name:'GPS',lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4)})},
+    err=>msg(err.code===1?'geoDenied':err.code===3?'geoTimeout':'geoUnavail','err'),
     {enableHighAccuracy:false,timeout:15000,maximumAge:300000});
 };
 
@@ -424,7 +507,7 @@ setInterval(()=>{if(DATA&&!document.hidden)render()},5*60e3);
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-renderPlace();renderSettings();load();
+renderStatic();renderPlace();renderSettings();load();
 }
 </script>
 </body>
