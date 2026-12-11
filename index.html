@@ -86,7 +86,8 @@ h2{font-size:19px;margin:20px 0 8px}
 .pl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .pl:last-child{border-bottom:0}
 .pl span{flex:1}.pl small{color:var(--mute)}
-.pl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.pl .ren{flex:1;height:44px;border-radius:12px;border:1px solid var(--acc);background:var(--card2);padding:0 12px;font-size:16px}
+.pl button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
 nav{position:fixed;left:0;right:0;bottom:0;background:#0e141bf2;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);z-index:5}
 nav button{flex:1;min-height:56px;border:0;background:none;color:var(--mute);font-size:14px;font-weight:600;border-radius:12px}
 nav button b{display:block;font-size:20px;line-height:1.1}
@@ -180,7 +181,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 /* ---------- translations ---------- */
 const I={
-en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',go:'Go',caution:'Caution',nogo:'No-go',dark:'Dark',
+en:{search:'Place or coordinates…',myLoc:'My location',hourly:'Hourly forecast, 48 h',go:'Go',caution:'Caution',nogo:'No-go',dark:'Dark',
  tapHint:'Tap an hour for details',windows7:'Flight windows, next 7 days',language:'Language',altitude:'Flight altitude',
  altNote:'Below 100 m the 80 m wind is used, otherwise the 120 m wind. Gusts are scaled up from the 10 m value.',
  title:'Drone Flight Weather',reset:n=>`Reset to ${n} defaults`,saved:'Saved places',
@@ -208,12 +209,12 @@ en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',
  par:{wind:'Wind at altitude',gust:'Gusts at altitude',temp:'Temperature',pop:'Precipitation chance',vis:'Visibility',kp:'Kp index'},
  hHi:'Go ≤ A, caution ≤ B',hLo:'Go ≥ A, caution ≥ B',hKp:'Go < A, caution < B',
  thGoAria:n=>`${n}: “go” limit`,thCauAria:n=>`${n}: “caution” limit`,
- emptyPlaces:'Nothing here yet. Search for a place and tap ☆.',up:'Move up',del:'Remove',save:'Save place',unsave:'Remove from saved',
+ emptyPlaces:'Nothing here yet. Search for a place and tap ☆.',coordsSub:'Coordinates',coordsGo:(la,lo)=>`Forecast for ${la}, ${lo}`,shortLink:'Short links (maps.app.goo.gl) can’t be opened here. Open the link in a browser and copy the full address from the address bar, or copy the coordinates.',rename:'Rename',nameOk:'Save name',up:'Move up',del:'Remove',save:'Save place',unsave:'Remove from saved',
  dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  dayFmt:(w,d,m)=>`${w}, ${m} ${d}`,dec:'.',
  rum:['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],
  wc:{0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'}},
-ru:{search:'Поиск места…',myLoc:'Моё местоположение',hourly:'Почасовой прогноз, 48 ч',go:'Можно',caution:'Осторожно',nogo:'Нельзя',dark:'Темно',
+ru:{search:'Место или координаты…',myLoc:'Моё местоположение',hourly:'Почасовой прогноз, 48 ч',go:'Можно',caution:'Осторожно',nogo:'Нельзя',dark:'Темно',
  tapHint:'Нажмите на час для деталей',windows7:'Окна для полёта на 7 дней',language:'Язык',altitude:'Высота полёта',
  altNote:'Ниже 100 м используется ветер на 80 м, выше — на 120 м. Порывы пересчитываются с 10 м пропорционально.',
  title:'Лётная погода',reset:n=>`Сбросить к значениям для ${n}`,saved:'Сохранённые места',
@@ -241,7 +242,7 @@ ru:{search:'Поиск места…',myLoc:'Моё местоположение
  par:{wind:'Ветер на высоте',gust:'Порывы на высоте',temp:'Температура',pop:'Вероятность осадков',vis:'Видимость',kp:'Kp-индекс'},
  hHi:'Можно ≤ A, осторожно ≤ B',hLo:'Можно ≥ A, осторожно ≥ B',hKp:'Можно < A, осторожно < B',
  thGoAria:n=>`${n}: граница «можно»`,thCauAria:n=>`${n}: граница «осторожно»`,
- emptyPlaces:'Пока пусто. Найдите место и нажмите ☆.',up:'Выше',del:'Удалить',save:'Сохранить место',unsave:'Убрать из сохранённых',
+ emptyPlaces:'Пока пусто. Найдите место и нажмите ☆.',coordsSub:'Координаты',coordsGo:(la,lo)=>`Прогноз для ${la}, ${lo}`,shortLink:'Короткие ссылки (maps.app.goo.gl) здесь не открываются. Откройте ссылку в браузере и скопируйте полный адрес из адресной строки или сами координаты.',rename:'Переименовать',nameOk:'Сохранить название',up:'Выше',del:'Удалить',save:'Сохранить место',unsave:'Убрать из сохранённых',
  dow:['вс','пн','вт','ср','чт','пт','сб'],mon:['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],
  dayFmt:(w,d,m)=>`${w}, ${d} ${m}`,dec:',',
  rum:['С','ССВ','СВ','ВСВ','В','ВЮВ','ЮВ','ЮЮВ','Ю','ЮЮЗ','ЮЗ','ЗЮЗ','З','ЗСЗ','СЗ','ССЗ'],
@@ -260,8 +261,8 @@ const PN={nyc:{en:'New York',ru:'Нью-Йорк',sen:'USA',sru:'США'},par:{e
           sha:{en:'Shanghai',ru:'Шанхай',sen:'China',sru:'Китай'},rio:{en:'Rio de Janeiro',ru:'Рио-де-Жанейро',sen:'Brazil',sru:'Бразилия'},
           gps:{en:'My location',ru:'Моё местоположение',sen:'GPS',sru:'GPS'}};
 const PRESET=[{id:'nyc',lat:40.7128,lon:-74.0060},{id:'par',lat:48.8566,lon:2.3522},{id:'sha',lat:31.2304,lon:121.4737},{id:'rio',lat:-22.9068,lon:-43.1729}];
-const pName=p=>p.id&&PN[p.id]?PN[p.id][LANG]:(p.names&&p.names[LANG])||p.name;
-const pSub=p=>p.id&&PN[p.id]?PN[p.id][LANG==='ru'?'sru':'sen']:(p.subs&&p.subs[LANG])||p.sub||'';
+const pName=p=>p.label||(p.id&&PN[p.id]?PN[p.id][LANG]:(p.names&&p.names[LANG])||p.name);
+const pSub=p=>p.coord?L().coordsSub:p.id&&PN[p.id]?PN[p.id][LANG==='ru'?'sru':'sen']:(p.subs&&p.subs[LANG])||p.sub||'';
 // migrate earlier default lists (Georgia, or Russian-named world cities) to the new id-based presets
 {const OLDS=[['Тбилиси','Рустави','Цалка','Батуми'],['Нью-Йорк','Париж','Шанхай','Рио-де-Жанейро']],st=LS.get('places',null),c=LS.get('cur',null);
  if(st&&st.length===4&&OLDS.some(o=>st.every((p,i)=>!p.id&&p.name===o[i]))){LS.set('places',PRESET);if(c&&!c.id&&OLDS.flat().includes(c.name))LS.set('cur',PRESET[0])}
@@ -444,7 +445,7 @@ function renderSettings(){
   $('reset').classList.toggle('hidden',!d.builtin);$('reset').textContent=T.reset(d.name);
   $('dname').placeholder=T.namePh;
   $('places').innerHTML=S.places.length?S.places.map((p,i)=>`<div class="pl"><span>${esc(pName(p))}<br><small>${esc(pSub(p))} ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small></span>
-    <button data-up="${i}" aria-label="${esc(T.up)}">↑</button><button data-del="${i}" aria-label="${esc(T.del)}">✕</button></div>`).join(''):`<div class="pl"><span><small>${esc(T.emptyPlaces)}</small></span></div>`;
+    <button data-ren="${i}" aria-label="${esc(T.rename)}">✎</button><button data-up="${i}" aria-label="${esc(T.up)}">↑</button><button data-del="${i}" aria-label="${esc(T.del)}">✕</button></div>`).join(''):`<div class="pl"><span><small>${esc(T.emptyPlaces)}</small></span></div>`;
 }
 function thGrid(th,attr){
   const T=L(),hint={hi:T.hHi,lo:T.hLo,kp:T.hKp};
@@ -545,13 +546,13 @@ async function translatePlaces(){
     const list=[...S.places];if(!S.places.some(p=>same(p,S.cur)))list.push(S.cur);
     let changed=false;
     for(const p of list){
-      if(p.id||(p.names&&p.names[lg]))continue;
+      if(p.id||p.coord||p.label||(p.names&&p.names[lg]))continue;
       if(!p.gid){if(p.noGid)continue;const g=await findGid(p);if(g)p.gid=g;else{if(g===null){p.noGid=true;changed=true}continue}}
       try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/get?language='+lg+'&id='+p.gid);
         if(r&&r.name){p.names=Object.assign({},p.names,{[lg]:r.name});p.subs=Object.assign({},p.subs,{[lg]:[r.admin1,r.country].filter(Boolean).join(', ')});changed=true}}catch(e){}
     }
     if(changed){
-      const m=S.places.find(p=>same(p,S.cur));if(m)S.cur=Object.assign({},S.cur,{gid:m.gid,names:m.names,subs:m.subs,noGid:m.noGid});
+      const m=S.places.find(p=>same(p,S.cur));if(m)S.cur=Object.assign({},S.cur,{gid:m.gid,names:m.names,subs:m.subs,noGid:m.noGid,label:m.label});
       LS.set('places',S.places);LS.set('cur',S.cur);
       if(lg===LANG){renderPlace();renderSettings()}
     }
@@ -565,9 +566,44 @@ $('star').onclick=()=>{const i=S.places.findIndex(p=>same(p,S.cur));if(i>=0)S.pl
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)setPlace(S.places[+b.dataset.i])};
 $('strip').onclick=e=>{const b=e.target.closest('.hr');if(!b)return;const i=+b.dataset.i;SEL=i===curIndex()?null:i;render();window.scrollTo({top:0,behavior:'smooth'})};
 
+/* ---------- coordinates in the search box: 41.766, 44.46 · 41°45'58"N 44°27'36"E · N41.766 E44.46 · Google Maps links ---------- */
+function parseCoords(q){
+  q=q.trim();
+  if(/^https?:\/\//i.test(q)||/google\.|goo\.gl/i.test(q)){
+    if(/maps\.app\.goo\.gl|goo\.gl\//i.test(q))return {short:true};
+    let u=q;try{u=decodeURIComponent(q)}catch(e){}
+    const m=u.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)||               // dropped pin
+            u.match(/[?&](?:q|query|ll|center|destination)=(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/)||
+            u.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);                // map centre
+    return m?check(+m[1],+m[2]):null;
+  }
+  const neg=h=>/[SWЮЗ]/i.test(h||'');
+  // degrees-minutes-seconds
+  const dms=[...q.matchAll(/([NSEWСЮВЗ])?\s*(\d{1,3}(?:[.,]\d+)?)\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:"|″|”|'')\s*)?([NSEWСЮВЗ])?/gi)];
+  if(dms.length===2){
+    const v=dms.map(m=>{const n=x=>parseFloat(String(x||0).replace(',','.'));const d=n(m[2])+n(m[3])/60+n(m[4])/3600;return neg(m[1]||m[5])?-d:d});
+    return check(v[0],v[1]);
+  }
+  // plain decimal pair, optional hemisphere letters
+  const m=q.match(/^([NSСЮ])?\s*(-?\d{1,3}(?:[.,]\d+)?)\s*([NSСЮ])?\s*[,;\s]\s*([EWВЗ])?\s*(-?\d{1,3}(?:[.,]\d+)?)\s*([EWВЗ])?$/i);
+  if(!m)return null;
+  let a=parseFloat(m[2].replace(',','.')),b=parseFloat(m[5].replace(',','.'));
+  if(neg(m[1]||m[3]))a=-Math.abs(a);if(neg(m[4]||m[6]))b=-Math.abs(b);
+  return check(a,b);
+  function check(a,b){if(Math.abs(a)>90&&Math.abs(b)<=90)[a,b]=[b,a];return Math.abs(a)<=90&&Math.abs(b)<=180?{lat:+a.toFixed(5),lon:+b.toFixed(5)}:null}
+}
 let qt,qSeq=0;
 async function search(){
   const T=L(),q=$('q').value.trim(),box=$('results'),seq=++qSeq;
+  const c=parseCoords(q);
+  if(c&&c.short){box.classList.add('hidden');msg('shortLink','info');return}
+  if(c){
+    const la=c.lat.toFixed(5),lo=c.lon.toFixed(5);box.classList.remove('hidden');
+    box.innerHTML=`<button data-c="1"><b>📍 ${esc(T.coordsGo(la,lo))}</b><br><small>${esc(T.coordsSub)}</small></button>`;
+    box.onclick=e=>{if(!e.target.closest('button[data-c]'))return;box.classList.add('hidden');$('q').value='';
+      setPlace({coord:true,name:la.replace(/0+$/,'').replace(/\.$/,'')+', '+lo.replace(/0+$/,'').replace(/\.$/,''),lat:c.lat,lon:c.lon})};
+    return;
+  }
   if(q.length<2){box.classList.add('hidden');if(q.length)msg('min2','info');return}
   box.classList.remove('hidden');box.innerHTML=`<button disabled><span class="spin"></span>${esc(T.searching)}</button>`;
   try{
@@ -637,6 +673,14 @@ $('dsave').onclick=()=>{
 $('dform').addEventListener('input',()=>{$('derr').textContent=''});
 $('dname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dsave').click()}});
 $('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ren!=null){const i=+b.dataset.ren,row=b.closest('.pl'),T=L();
+    row.innerHTML=`<input class="ren" maxlength="40" value="${esc(pName(S.places[i]))}" aria-label="${esc(T.rename)}"><button data-ok="${i}" aria-label="${esc(T.nameOk)}">✓</button>`;
+    const inp=row.querySelector('input');inp.focus();inp.select();
+    inp.onkeydown=k=>{if(k.key==='Enter')row.querySelector('[data-ok]').click();if(k.key==='Escape')renderSettings()};return}
+  if(b.dataset.ok!=null){const i=+b.dataset.ok,v=b.closest('.pl').querySelector('input').value.trim().replace(/\s+/g,' '),pl=S.places[i];
+    if(v&&v!==pName(Object.assign({},pl,{label:null})))pl.label=v;else delete pl.label;   // empty or original name → back to the automatic name
+    if(same(pl,S.cur)){S.cur=Object.assign({},S.cur,{label:pl.label});if(!pl.label)delete S.cur.label;LS.set('cur',S.cur)}
+    savePlaces();return}
   if(b.dataset.del!=null)S.places.splice(+b.dataset.del,1);
   else if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0)[S.places[i-1],S.places[i]]=[S.places[i],S.places[i-1]]}
   savePlaces()};
