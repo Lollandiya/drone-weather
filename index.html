@@ -14,7 +14,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding:12px 14px}
 .hidden{display:none!important}
@@ -117,10 +117,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:18px 10px 8px}
 </head>
 <body>
 <main class="wrap">
-  <div class="place"><h1 id="pname">—</h1><button class="lang" id="langBtn" aria-label="Switch language">RU</button><button class="star" id="star" aria-label="">☆</button></div>
+  <div class="place"><h1 id="pname">—</h1><button class="lang" id="langBtn" aria-label="Switch language">RU</button><button class="star" id="star">☆</button></div>
   <div class="search">
-    <input id="q" type="search" data-ph="search" enterkeyhint="search" autocomplete="off">
-    <button class="btn pri" id="geo" data-aria="myLoc">📍</button>
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off">
+    <button class="btn pri" id="geo">📍</button>
   </div>
   <div id="results" class="results hidden"></div>
   <div class="chips" id="chips"></div>
@@ -158,7 +158,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:18px 10px 8px}
     <div class="set"><div class="seg" id="alt"></div><div data-t="altNote" style="font-size:13px;color:#8b98a8;padding-bottom:10px"></div></div>
     <h2 id="thTitle"></h2>
     <div class="set" id="ths"></div>
-    <button class="btn" id="reset" style="width:100%" data-t="reset"></button>
+    <button class="btn" id="reset" style="width:100%"></button>
     <h2 data-t="saved"></h2>
     <div class="set" id="places"></div>
   </section>
@@ -183,7 +183,7 @@ const I={
 en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',go:'Go',caution:'Caution',nogo:'No-go',dark:'Dark',
  tapHint:'Tap an hour for details',windows7:'Flight windows, next 7 days',language:'Language',altitude:'Flight altitude',
  altNote:'Below 100 m the 80 m wind is used, otherwise the 120 m wind. Gusts are scaled up from the 10 m value.',
- thresholds:'Thresholds',reset:'Reset thresholds to DJI Mini 2 defaults',saved:'Saved places',
+ title:'Drone Flight Weather',reset:n=>`Reset to ${n} defaults`,saved:'Saved places',
  drone:'Drone',droneName:'Drone name',addDrone:'+ Add drone',saveBtn:'Save',cancel:'Cancel',builtin:'built-in',custom:'custom',edit:'Edit',delDrone:'Delete drone',sure:'Delete?',
  thFor:n=>`Thresholds — ${n}`,formNote:'Values are prefilled from the current drone. Change them to match yours.',nameReq:'Enter a drone name.',nameDup:'A drone with this name already exists.',numReq:'Fill in every value with a number.',namePh:'e.g. DJI Mini 4 Pro',
  disclaimer:'Forecast is for reference only. Before flying, check local rules and no-fly zones.',sources:'Data: Open-Meteo, NOAA SWPC',
@@ -204,7 +204,6 @@ en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',
  geoNo:'Your browser does not support geolocation. Use search instead.',geoWait:'Finding your location…',
  geoDenied:'Location access denied. Allow it in site settings (lock icon in the address bar) or use search.',
  geoTimeout:'Could not get your location in time. Move to an open area or use search.',geoUnavail:'Location unavailable. Turn on GPS or use search.',
- gpsName:'My location',
  thH:['Parameter','Go','Caution'],
  par:{wind:'Wind at altitude',gust:'Gusts at altitude',temp:'Temperature',pop:'Precipitation chance',vis:'Visibility',kp:'Kp index'},
  hHi:'Go ≤ A, caution ≤ B',hLo:'Go ≥ A, caution ≥ B',hKp:'Go < A, caution < B',
@@ -217,7 +216,7 @@ en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',
 ru:{search:'Поиск места…',myLoc:'Моё местоположение',hourly:'Почасовой прогноз, 48 ч',go:'Можно',caution:'Осторожно',nogo:'Нельзя',dark:'Темно',
  tapHint:'Нажмите на час для деталей',windows7:'Окна для полёта на 7 дней',language:'Язык',altitude:'Высота полёта',
  altNote:'Ниже 100 м используется ветер на 80 м, выше — на 120 м. Порывы пересчитываются с 10 м пропорционально.',
- thresholds:'Пороги',reset:'Сбросить пороги под DJI Mini 2',saved:'Сохранённые места',
+ title:'Лётная погода',reset:n=>`Сбросить к значениям для ${n}`,saved:'Сохранённые места',
  drone:'Дрон',droneName:'Название дрона',addDrone:'+ Добавить дрон',saveBtn:'Сохранить',cancel:'Отмена',builtin:'встроенный',custom:'свой',edit:'Изменить',delDrone:'Удалить дрон',sure:'Удалить?',
  thFor:n=>`Пороги — ${n}`,formNote:'Значения подставлены от текущего дрона. Измените их под свой.',nameReq:'Введите название дрона.',nameDup:'Дрон с таким названием уже есть.',numReq:'Заполните все значения числами.',namePh:'например, DJI Mini 4 Pro',
  disclaimer:'Прогноз справочный. Перед полётом проверьте правила и запретные зоны.',sources:'Данные: Open-Meteo, NOAA SWPC',
@@ -238,7 +237,6 @@ ru:{search:'Поиск места…',myLoc:'Моё местоположение
  geoNo:'Браузер не поддерживает геолокацию. Найдите место через поиск.',geoWait:'Определяю местоположение…',
  geoDenied:'Доступ к геолокации запрещён. Разрешите его в настройках сайта (значок замка в адресной строке) или найдите место через поиск.',
  geoTimeout:'Не удалось определить местоположение за отведённое время. Выйдите на открытое место или используйте поиск.',geoUnavail:'Местоположение недоступно. Включите GPS на телефоне или используйте поиск.',
- gpsName:'Моё местоположение',
  thH:['Параметр','Можно','Осторожно'],
  par:{wind:'Ветер на высоте',gust:'Порывы на высоте',temp:'Температура',pop:'Вероятность осадков',vis:'Видимость',kp:'Kp-индекс'},
  hHi:'Можно ≤ A, осторожно ≤ B',hLo:'Можно ≥ A, осторожно ≥ B',hKp:'Можно < A, осторожно < B',
@@ -270,16 +268,37 @@ const pSub=p=>p.id&&PN[p.id]?PN[p.id][LANG==='ru'?'sru':'sen']:(p.subs&&p.subs[L
  else if(st){const R=OLDS[1],ids=['nyc','par','sha','rio'];let ch=false;st.forEach(p=>{const j=R.indexOf(p.name);if(!p.id&&j>=0){p.id=ids[j];ch=true}});if(ch)LS.set('places',st)}
  if(c&&!c.id){const j=OLDS[1].indexOf(c.name);if(j>=0){c.id=['nyc','par','sha','rio'][j];LS.set('cur',c)}else if(c.name==='Моё местоположение'){c.id='gps';LS.set('cur',c)}}}
 
-/* ---------- drone profiles (built-in DJI Mini 2 keeps any thresholds edited in earlier versions) ---------- */
+/* ---------- drone profiles ---------- */
 let DRONES=LS.get('drones',null);
-if(!Array.isArray(DRONES)||!DRONES.some(d=>d.id==='mini2'))DRONES=[{id:'mini2',name:'DJI Mini 2',builtin:true,th:Object.assign({},DEF,LS.get('th',{}))}].concat(Array.isArray(DRONES)?DRONES.filter(d=>d&&d.id!=='mini2'):[]);
+/* Built-in profiles. Wind limits are scaled from each model's official max wind resistance the same way as the
+   DJI Mini 2 defaults (10.7 m/s → wind 6/8, gusts 8/10). Temperature: go from (min operating temp + 5 or 0 °C), caution down to the min. */
+const W107={wind:[6,8],gust:[8,10]},W12={wind:[7,9],gust:[9,11]},T0={temp:[5,0]},T10={temp:[0,-10]};
+const BUILTIN=[
+ {id:'mini2',name:'DJI Mini 2',d:Object.assign({},W107,T0)},
+ {id:'litox1',name:'DJI Lito X1 / Lito 1',d:Object.assign({},W107,T10)},
+ {id:'mini4k',name:'DJI Mini 4K / Mini 2 SE',d:Object.assign({},W107,T0)},
+ {id:'mini4pro',name:'DJI Mini 4 Pro',d:Object.assign({},W107,T10)},
+ {id:'mini5pro',name:'DJI Mini 5 Pro',d:Object.assign({},W12,T10)},
+ {id:'air3s',name:'DJI Air 3S',d:Object.assign({},W12,T10)},
+ {id:'mavic4pro',name:'DJI Mavic 4 Pro',d:Object.assign({},W12,T10)},
+ {id:'neo2',name:'DJI Neo 2',d:Object.assign({},W107,T10)},
+ {id:'avata2',name:'DJI Avata 2',d:Object.assign({},W107,T10)},
+ {id:'atom2',name:'Potensic Atom 2',d:Object.assign({},W107,T0)}];
+BUILTIN.forEach(b=>{b.d=Object.assign(JSON.parse(JSON.stringify(DEF)),b.d)});
+const bDef=id=>JSON.parse(JSON.stringify((BUILTIN.find(b=>b.id===id)||BUILTIN[0]).d));
+{ // merge: built-ins first (keeping any edits the user made to them), then the user's own drones
+  const st=Array.isArray(DRONES)?DRONES.filter(d=>d&&d.id):[],legacyTh=LS.get('th',null);
+  DRONES=BUILTIN.map(b=>{const old=st.find(d=>d.id===b.id);
+    const th=old?old.th:(b.id==='mini2'&&legacyTh?Object.assign(bDef('mini2'),legacyTh):bDef(b.id));
+    return {id:b.id,name:b.name,builtin:true,th}}).concat(st.filter(d=>!BUILTIN.some(b=>b.id===d.id)).map(d=>Object.assign(d,{builtin:false})));
+}
 DRONES.forEach(d=>{d.th=Object.assign({},DEF,d.th||{})});
 let DRONE_ID=LS.get('drone','mini2');if(!DRONES.some(d=>d.id===DRONE_ID))DRONE_ID='mini2';
 const drone=()=>DRONES.find(d=>d.id===DRONE_ID);
 const saveDrones=()=>{LS.set('drones',DRONES);LS.set('drone',DRONE_ID)};
 let S={th:drone().th,alt:LS.get('alt',120),places:LS.get('places',null)||PRESET.slice(),cur:LS.get('cur',null)};
 if(!S.cur)S.cur=S.places[0]||PRESET[0];
-let DATA=null, KP=null, SEL=null, VIEW='now', LOADING=true, FAILED=false;
+let DATA=null, KP=null, SEL=null, FAILED=false;
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -333,6 +352,7 @@ function hourRow(i){
   r.reasons=R.sort((a,b)=>b.s-a.s);
   return r;
 }
+const expired=D=>{const H=D.wx.hourly,last=pl(H.time[H.time.length-1]);return Date.now()+(D.wx.utc_offset_seconds||0)*1000>last+3600e3};
 function curIndex(){
   const H=DATA.wx.hourly,off=(DATA.wx.utc_offset_seconds||0)*1000,now=Date.now()+off;
   let idx=0;for(let i=0;i<H.time.length;i++){if(pl(H.time[i])<=now)idx=i;else break}
@@ -340,10 +360,10 @@ function curIndex(){
 }
 
 /* ---------- rendering ---------- */
-const arrowSvg=d=>`<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${(d||0)+180}deg)"><path d="M12 2l6 16-6-4-6 4z" fill="currentColor"/></svg>`;
+const arrowSvg=d=>`<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${d+180}deg)"><path d="M12 2l6 16-6-4-6 4z" fill="currentColor"/></svg>`;
 
 function renderStatic(){
-  const T=L();document.documentElement.lang=LANG;
+  const T=L();document.documentElement.lang=LANG;document.title=T.title;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T[e.dataset.t]});
   $('q').placeholder=T.search;$('geo').setAttribute('aria-label',T.myLoc);
   $('langBtn').textContent=LANG==='en'?'RU':'EN';
@@ -357,7 +377,8 @@ function renderVerdictPlaceholder(){
 }
 function render(){
   if(!DATA){renderVerdictPlaceholder();return}
-  const T=L(),ci=curIndex(),si=SEL==null?ci:SEL,r=hourRow(si),H=DATA.wx.hourly;
+  const T=L(),ci=curIndex();if(SEL!=null&&SEL<=ci)SEL=null;
+  const si=SEL==null?ci:SEL,r=hourRow(si),H=DATA.wx.hourly;
   const when=(SEL==null?T.now+', ':'')+dayLbl(r.t)+', '+hhmm(r.t)+' · '+drone().name;
   const v=$('verdict');v.className='verdict s'+r.s;
   v.innerHTML=`<div class="when">${esc(when)}</div><div class="big">${esc(r.s===2&&!r.day?T.vDark:T['v'+r.s])}</div>`+
@@ -369,7 +390,7 @@ function render(){
   $('tiles').innerHTML=[
     Tl(r.g.wind,T.tWind(r.altM),r1(r.wind)+u(T.ms),esc(T.ground(r1(H.wind_speed_10m[si])))),
     Tl(r.g.gust,T.tGust,r1(r.gust)+u(T.ms),esc(T.ground(r1(H.wind_gusts_10m[si])))),
-    Tl(null,T.tDir,arrowSvg(r.dir)+' '+esc(compass(r.dir)),esc(T.from(compass(r.dir),r0(r.dir)))),
+    Tl(null,T.tDir,r.dir==null?'—':arrowSvg(r.dir)+' '+esc(compass(r.dir)),r.dir==null?'':esc(T.from(compass(r.dir),r0(r.dir)))),
     Tl(r.g.temp,T.tTemp,r1(r.temp)+u('°C'),''),
     Tl(r.g.pop,T.tPrec,r0(r.pop)+u('%'),(r.pr!=null?esc(r1(r.pr)+' '+T.mm)+' · ':'')+esc(T.wc[r.code]||'')),
     Tl(null,T.tCloud,r0(r.cloud)+u('%'),''),
@@ -420,7 +441,7 @@ function renderSettings(){
     `<button class="btn add" id="dadd">${esc(T.addDrone)}</button>`;
   $('thTitle').textContent=T.thFor(d.name);
   $('ths').innerHTML=thGrid(S.th,'k');
-  $('reset').classList.toggle('hidden',!d.builtin);
+  $('reset').classList.toggle('hidden',!d.builtin);$('reset').textContent=T.reset(d.name);
   $('dname').placeholder=T.namePh;
   $('places').innerHTML=S.places.length?S.places.map((p,i)=>`<div class="pl"><span>${esc(pName(p))}<br><small>${esc(pSub(p))} ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small></span>
     <button data-up="${i}" aria-label="${esc(T.up)}">↑</button><button data-del="${i}" aria-label="${esc(T.del)}">✕</button></div>`).join(''):`<div class="pl"><span><small>${esc(T.emptyPlaces)}</small></span></div>`;
@@ -464,23 +485,27 @@ async function getJSON(url,ms){
   try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
   finally{clearTimeout(tm)}
 }
+function saveCache(p,D){       // keep forecasts only for saved places and the current one
+  const keep=new Set([...S.places,S.cur].map(ckey));
+  try{Object.keys(localStorage).filter(k=>k.startsWith('cache:')&&!keep.has(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  LS.set(ckey(p),D);
+}
 let loadSeq=0,STALE=false;
 async function load(){
   const p=S.cur,seq=++loadSeq;SEL=null;FAILED=false;
-  const cached=LS.get(ckey(p),null);
-  if(cached){DATA=cached;KP=cached.kp||LS.get('kp',null)?.data||null;STALE=true}
+  let cached=LS.get(ckey(p),null);if(cached&&(!cached.wx?.hourly?.time||expired(cached)))cached=null;
+  KP=LS.get('kp',null)?.data||null;
+  if(cached){DATA=cached;STALE=true}
   else{DATA=null;$('tiles').innerHTML='';$('strip').innerHTML='';$('days').innerHTML=''}
   showStamp();render();msg(null);
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=${HOURLY}&daily=sunrise,sunset&wind_speed_unit=ms&timezone=auto&forecast_days=7`;
   const [w,k]=await Promise.allSettled([getJSON(url),getJSON('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')]);
   if(seq!==loadSeq)return;
-  let kp=null;
-  if(k.status==='fulfilled'){kp=parseKp(k.value);if(kp)LS.set('kp',{ts:Date.now(),data:kp})}
-  if(!kp)kp=LS.get('kp',null)?.data||null;
-  KP=kp;
-  if(w.status==='fulfilled'&&w.value&&w.value.hourly&&w.value.hourly.time){
-    DATA={ts:Date.now(),wx:w.value,kp};LS.set(ckey(p),DATA);STALE=false;showStamp();render();
-    if(!kp)msg('kpNA','info');
+  const kp=k.status==='fulfilled'?parseKp(k.value):null;
+  if(kp){KP=kp;LS.set('kp',{ts:Date.now(),data:kp})}
+  if(w.status==='fulfilled'&&w.value?.hourly?.time){
+    DATA={ts:Date.now(),wx:w.value};saveCache(p,DATA);STALE=false;showStamp();render();
+    if(!KP)msg('kpNA','info');
   }else{
     const why=!navigator.onLine?'eOffline':w.reason&&w.reason.name==='AbortError'?'eTimeout':w.reason instanceof TypeError?'eNet':'eApi';
     const arg=w.reason?.message||w.value?.reason||'API error';
@@ -540,19 +565,20 @@ $('star').onclick=()=>{const i=S.places.findIndex(p=>same(p,S.cur));if(i>=0)S.pl
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)setPlace(S.places[+b.dataset.i])};
 $('strip').onclick=e=>{const b=e.target.closest('.hr');if(!b)return;const i=+b.dataset.i;SEL=i===curIndex()?null:i;render();window.scrollTo({top:0,behavior:'smooth'})};
 
-let qt;
+let qt,qSeq=0;
 async function search(){
-  const T=L(),q=$('q').value.trim(),box=$('results');
+  const T=L(),q=$('q').value.trim(),box=$('results'),seq=++qSeq;
   if(q.length<2){box.classList.add('hidden');if(q.length)msg('min2','info');return}
   box.classList.remove('hidden');box.innerHTML=`<button disabled><span class="spin"></span>${esc(T.searching)}</button>`;
   try{
     const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language='+LANG+'&name='+encodeURIComponent(q));
+    if(seq!==qSeq)return;
     const res=j.results||[];
     if(!res.length){box.innerHTML=`<button disabled>${esc(T.notFound(q))}</button>`;return}
     box.innerHTML=res.map((r,i)=>`<button data-i="${i}"><b>${esc(r.name)}</b><br><small>${esc([r.admin1,r.country].filter(Boolean).join(', '))}</small></button>`).join('');
     box.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=res[+b.dataset.i];
       box.classList.add('hidden');$('q').value='';const sub=[r.admin1,r.country].filter(Boolean).join(', ');setPlace({gid:r.id,name:r.name,names:{[LANG]:r.name},sub,subs:{[LANG]:sub},lat:r.latitude,lon:r.longitude})};
-  }catch(err){box.innerHTML=`<button disabled>${esc(T.searchErr(navigator.onLine))}</button>`}
+  }catch(err){if(seq===qSeq)box.innerHTML=`<button disabled>${esc(T.searchErr(navigator.onLine))}</button>`}
 }
 $('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(search,450)});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qt);search();$('q').blur()}});
@@ -566,14 +592,14 @@ $('geo').onclick=()=>{
     {enableHighAccuracy:false,timeout:15000,maximumAge:300000});
 };
 
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const view=b.dataset.v;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['now','days','set'].forEach(v=>$('v-'+v).classList.toggle('hidden',v!==VIEW));window.scrollTo(0,0)};
+  ['now','days','set'].forEach(v=>$('v-'+v).classList.toggle('hidden',v!==view));window.scrollTo(0,0)};
 
 $('alt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.alt=+b.dataset.a;LS.set('alt',S.alt);renderSettings();render()};
 $('ths').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const v=parseFloat(String(t.value).replace(',','.'));
   if(isNaN(v))return;S.th[t.dataset.k]=S.th[t.dataset.k].slice();S.th[t.dataset.k][+t.dataset.j]=v;saveDrones();render()});
-$('reset').onclick=()=>{const d=drone();if(!d.builtin)return;d.th=JSON.parse(JSON.stringify(DEF));S.th=d.th;saveDrones();renderSettings();render()};
+$('reset').onclick=()=>{const d=drone();if(!d.builtin)return;d.th=bDef(d.id);S.th=d.th;saveDrones();renderSettings();render()};
 
 /* ---------- drone list & form ---------- */
 let EDIT=null,ARMED=null;   // EDIT: id being edited, 'new' for a new drone; ARMED: id awaiting delete confirmation
@@ -590,8 +616,8 @@ $('drones').onclick=e=>{const b=e.target.closest('button');if(!b)return;const T=
   if(b.dataset.pick){ARMED=null;selectDrone(b.dataset.pick);return}
   if(b.dataset.edit){ARMED=null;renderSettings();openForm(b.dataset.edit);return}
   if(b.dataset.ddel){const id=b.dataset.ddel;
-    if(ARMED!==id){ARMED=id;renderSettings();const nb=document.querySelector(`[data-ddel="${CSS.escape(id)}"]`);if(nb){nb.textContent=T.sure;nb.classList.add('sure')}
-      setTimeout(()=>{if(ARMED===id){ARMED=null;renderSettings()}},4000);return}
+    if(ARMED!==id){if(ARMED){const ob=document.querySelector(`[data-ddel="${CSS.escape(ARMED)}"]`);if(ob){ob.textContent='✕';ob.classList.remove('sure')}}ARMED=id;const nb=document.querySelector(`[data-ddel="${CSS.escape(id)}"]`);if(nb){nb.textContent=T.sure;nb.classList.add('sure')}
+      setTimeout(()=>{if(ARMED!==id)return;ARMED=null;const nb=document.querySelector(`[data-ddel="${CSS.escape(id)}"]`);if(nb){nb.textContent='✕';nb.classList.remove('sure')}},4000);return}
     ARMED=null;DRONES=DRONES.filter(d=>d.id!==id);if(DRONE_ID===id)DRONE_ID='mini2';if(EDIT===id)closeForm();
     S.th=drone().th;saveDrones();renderSettings();render()}
 };
@@ -615,14 +641,13 @@ $('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0)[S.places[i-1],S.places[i]]=[S.places[i],S.places[i-1]]}
   savePlaces()};
 
-window.addEventListener('online',()=>load());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA&&Date.now()-DATA.ts>30*60e3)load()});
 setInterval(()=>{if(DATA&&!document.hidden)render()},5*60e3);
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 renderStatic();renderPlace();renderSettings();load();translatePlaces();
-window.addEventListener('online',()=>{S.places.forEach(p=>delete p.noGid);translatePlaces()});
+window.addEventListener('online',()=>{load();S.places.forEach(p=>delete p.noGid);translatePlaces()});
 }
 </script>
 </body>
