@@ -98,6 +98,21 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:18px 10px 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lang{height:48px;min-width:56px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-weight:800;font-size:15px}
 .seg.lang2 button{min-height:44px}
+.dr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dr:last-of-type{border-bottom:0}
+.dr .pick{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:none;text-align:left;padding:0}
+.dr .pick i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute)}
+.dr.on .pick i{border:7px solid var(--acc)}
+.dr .pick small{display:block;color:var(--mute);font-size:12px}
+.dr>button:not(.pick){width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.dr>button.sure{width:auto;padding:0 12px;background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+.add{width:100%;margin:10px 0 8px}
+.form{background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:14px;margin-bottom:12px}
+.form label{font-size:13px;color:var(--mute)}
+.form .nm{display:block;width:100%;height:48px;margin:4px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 14px;font-size:16px}
+.form .note{font-size:13px;color:var(--mute);margin:4px 0 6px}
+.form .err{color:#fca5a5;font-size:14px;min-height:20px}
+.form .row{margin-top:10px}.form .row .btn{flex:1}
 </style>
 </head>
 <body>
@@ -129,9 +144,19 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:18px 10px 8px}
   <section id="v-set" class="hidden">
     <h2 data-t="language"></h2>
     <div class="set"><div class="seg lang2" id="langSeg"><button data-l="en">English</button><button data-l="ru">Русский</button></div></div>
+    <h2 data-t="drone"></h2>
+    <div class="set" id="drones"></div>
+    <div class="form hidden" id="dform">
+      <label for="dname" data-t="droneName"></label>
+      <input class="nm" id="dname" maxlength="40" autocomplete="off">
+      <div class="note" data-t="formNote"></div>
+      <div id="dths"></div>
+      <div class="err" id="derr"></div>
+      <div class="row"><button class="btn" id="dcancel" data-t="cancel"></button><button class="btn pri" id="dsave" data-t="saveBtn"></button></div>
+    </div>
     <h2 data-t="altitude"></h2>
     <div class="set"><div class="seg" id="alt"></div><div data-t="altNote" style="font-size:13px;color:#8b98a8;padding-bottom:10px"></div></div>
-    <h2 data-t="thresholds"></h2>
+    <h2 id="thTitle"></h2>
     <div class="set" id="ths"></div>
     <button class="btn" id="reset" style="width:100%" data-t="reset"></button>
     <h2 data-t="saved"></h2>
@@ -159,6 +184,8 @@ en:{search:'Search place…',myLoc:'My location',hourly:'Hourly forecast, 48 h',
  tapHint:'Tap an hour for details',windows7:'Flight windows, next 7 days',language:'Language',altitude:'Flight altitude',
  altNote:'Below 100 m the 80 m wind is used, otherwise the 120 m wind. Gusts are scaled up from the 10 m value.',
  thresholds:'Thresholds',reset:'Reset thresholds to DJI Mini 2 defaults',saved:'Saved places',
+ drone:'Drone',droneName:'Drone name',addDrone:'+ Add drone',saveBtn:'Save',cancel:'Cancel',builtin:'built-in',custom:'custom',edit:'Edit',delDrone:'Delete drone',sure:'Delete?',
+ thFor:n=>`Thresholds — ${n}`,formNote:'Values are prefilled from the current drone. Change them to match yours.',nameReq:'Enter a drone name.',nameDup:'A drone with this name already exists.',numReq:'Fill in every value with a number.',namePh:'e.g. DJI Mini 4 Pro',
  disclaimer:'Forecast is for reference only. Before flying, check local rules and no-fly zones.',sources:'Data: Open-Meteo, NOAA SWPC',
  navNow:'Now',navDays:'7 days',navSet:'Settings',
  v0:'Good to fly',v1:'Fly with caution',v2:'Don\'t fly',vDark:'Don\'t fly (dark)',allOk:'All parameters within limits',now:'Now',nowShort:'now',backNow:'← Back to current hour',
@@ -191,6 +218,8 @@ ru:{search:'Поиск места…',myLoc:'Моё местоположение
  tapHint:'Нажмите на час для деталей',windows7:'Окна для полёта на 7 дней',language:'Язык',altitude:'Высота полёта',
  altNote:'Ниже 100 м используется ветер на 80 м, выше — на 120 м. Порывы пересчитываются с 10 м пропорционально.',
  thresholds:'Пороги',reset:'Сбросить пороги под DJI Mini 2',saved:'Сохранённые места',
+ drone:'Дрон',droneName:'Название дрона',addDrone:'+ Добавить дрон',saveBtn:'Сохранить',cancel:'Отмена',builtin:'встроенный',custom:'свой',edit:'Изменить',delDrone:'Удалить дрон',sure:'Удалить?',
+ thFor:n=>`Пороги — ${n}`,formNote:'Значения подставлены от текущего дрона. Измените их под свой.',nameReq:'Введите название дрона.',nameDup:'Дрон с таким названием уже есть.',numReq:'Заполните все значения числами.',namePh:'например, DJI Mini 4 Pro',
  disclaimer:'Прогноз справочный. Перед полётом проверьте правила и запретные зоны.',sources:'Данные: Open-Meteo, NOAA SWPC',
  navNow:'Сейчас',navDays:'7 дней',navSet:'Настройки',
  v0:'Можно летать',v1:'Осторожно',v2:'Нельзя',vDark:'Нельзя (темно)',allOk:'Все параметры в норме',now:'Сейчас',nowShort:'сейчас',backNow:'← К текущему часу',
@@ -233,15 +262,22 @@ const PN={nyc:{en:'New York',ru:'Нью-Йорк',sen:'USA',sru:'США'},par:{e
           sha:{en:'Shanghai',ru:'Шанхай',sen:'China',sru:'Китай'},rio:{en:'Rio de Janeiro',ru:'Рио-де-Жанейро',sen:'Brazil',sru:'Бразилия'},
           gps:{en:'My location',ru:'Моё местоположение',sen:'GPS',sru:'GPS'}};
 const PRESET=[{id:'nyc',lat:40.7128,lon:-74.0060},{id:'par',lat:48.8566,lon:2.3522},{id:'sha',lat:31.2304,lon:121.4737},{id:'rio',lat:-22.9068,lon:-43.1729}];
-const pName=p=>p.id&&PN[p.id]?PN[p.id][LANG]:p.name;
-const pSub=p=>p.id&&PN[p.id]?PN[p.id][LANG==='ru'?'sru':'sen']:(p.sub||'');
+const pName=p=>p.id&&PN[p.id]?PN[p.id][LANG]:(p.names&&p.names[LANG])||p.name;
+const pSub=p=>p.id&&PN[p.id]?PN[p.id][LANG==='ru'?'sru':'sen']:(p.subs&&p.subs[LANG])||p.sub||'';
 // migrate earlier default lists (Georgia, or Russian-named world cities) to the new id-based presets
 {const OLDS=[['Тбилиси','Рустави','Цалка','Батуми'],['Нью-Йорк','Париж','Шанхай','Рио-де-Жанейро']],st=LS.get('places',null),c=LS.get('cur',null);
  if(st&&st.length===4&&OLDS.some(o=>st.every((p,i)=>!p.id&&p.name===o[i]))){LS.set('places',PRESET);if(c&&!c.id&&OLDS.flat().includes(c.name))LS.set('cur',PRESET[0])}
  else if(st){const R=OLDS[1],ids=['nyc','par','sha','rio'];let ch=false;st.forEach(p=>{const j=R.indexOf(p.name);if(!p.id&&j>=0){p.id=ids[j];ch=true}});if(ch)LS.set('places',st)}
  if(c&&!c.id){const j=OLDS[1].indexOf(c.name);if(j>=0){c.id=['nyc','par','sha','rio'][j];LS.set('cur',c)}else if(c.name==='Моё местоположение'){c.id='gps';LS.set('cur',c)}}}
 
-let S={th:Object.assign({},DEF,LS.get('th',{})),alt:LS.get('alt',120),places:LS.get('places',null)||PRESET.slice(),cur:LS.get('cur',null)};
+/* ---------- drone profiles (built-in DJI Mini 2 keeps any thresholds edited in earlier versions) ---------- */
+let DRONES=LS.get('drones',null);
+if(!Array.isArray(DRONES)||!DRONES.some(d=>d.id==='mini2'))DRONES=[{id:'mini2',name:'DJI Mini 2',builtin:true,th:Object.assign({},DEF,LS.get('th',{}))}].concat(Array.isArray(DRONES)?DRONES.filter(d=>d&&d.id!=='mini2'):[]);
+DRONES.forEach(d=>{d.th=Object.assign({},DEF,d.th||{})});
+let DRONE_ID=LS.get('drone','mini2');if(!DRONES.some(d=>d.id===DRONE_ID))DRONE_ID='mini2';
+const drone=()=>DRONES.find(d=>d.id===DRONE_ID);
+const saveDrones=()=>{LS.set('drones',DRONES);LS.set('drone',DRONE_ID)};
+let S={th:drone().th,alt:LS.get('alt',120),places:LS.get('places',null)||PRESET.slice(),cur:LS.get('cur',null)};
 if(!S.cur)S.cur=S.places[0]||PRESET[0];
 let DATA=null, KP=null, SEL=null, VIEW='now', LOADING=true, FAILED=false;
 
@@ -322,7 +358,7 @@ function renderVerdictPlaceholder(){
 function render(){
   if(!DATA){renderVerdictPlaceholder();return}
   const T=L(),ci=curIndex(),si=SEL==null?ci:SEL,r=hourRow(si),H=DATA.wx.hourly;
-  const when=(SEL==null?T.now+', ':'')+dayLbl(r.t)+', '+hhmm(r.t);
+  const when=(SEL==null?T.now+', ':'')+dayLbl(r.t)+', '+hhmm(r.t)+' · '+drone().name;
   const v=$('verdict');v.className='verdict s'+r.s;
   v.innerHTML=`<div class="when">${esc(when)}</div><div class="big">${esc(r.s===2&&!r.day?T.vDark:T['v'+r.s])}</div>`+
    '<ul>'+(r.reasons.length?r.reasons.map(x=>'<li>'+esc(x.t)+'</li>').join(''):'<li>'+esc(T.allOk)+'</li>')+'</ul>'+
@@ -378,15 +414,25 @@ function renderPlace(){
 function renderSettings(){
   const T=L();
   $('alt').innerHTML=[50,80,120].map(a=>`<button data-a="${a}" class="${S.alt===a?'on':''}">${a} ${LANG==='ru'?'м':'m'}</button>`).join('');
-  const hint={hi:T.hHi,lo:T.hLo,kp:T.hKp};
-  $('ths').innerHTML=`<div class="th h"><span>${esc(T.thH[0])}</span><span>${esc(T.thH[1])}</span><span>${esc(T.thH[2])}</span></div>`+
-    PAR.map(p=>{const n=T.par[p.k],us=unit(p.u);return `<div class="th"><span>${esc(n)}${us?', <span style="white-space:nowrap">'+esc(us)+'</span>':''}<small>${esc(hint[p.dir])}</small></span>
-      <input type="number" inputmode="decimal" step="any" data-k="${p.k}" data-j="0" value="${S.th[p.k][0]}" aria-label="${esc(T.thGoAria(n))}">
-      <input type="number" inputmode="decimal" step="any" data-k="${p.k}" data-j="1" value="${S.th[p.k][1]}" aria-label="${esc(T.thCauAria(n))}"></div>`}).join('');
+  const d=drone();
+  $('drones').innerHTML=DRONES.map(x=>`<div class="dr${x.id===DRONE_ID?' on':''}"><button class="pick" data-pick="${esc(x.id)}" aria-pressed="${x.id===DRONE_ID}"><i></i><span>${esc(x.name)}<small>${esc(x.builtin?T.builtin:T.custom)}</small></span></button>`+
+    (x.builtin?'':`<button data-edit="${esc(x.id)}" aria-label="${esc(T.edit)}">✎</button><button data-ddel="${esc(x.id)}" aria-label="${esc(T.delDrone)}">✕</button>`)+'</div>').join('')+
+    `<button class="btn add" id="dadd">${esc(T.addDrone)}</button>`;
+  $('thTitle').textContent=T.thFor(d.name);
+  $('ths').innerHTML=thGrid(S.th,'k');
+  $('reset').classList.toggle('hidden',!d.builtin);
+  $('dname').placeholder=T.namePh;
   $('places').innerHTML=S.places.length?S.places.map((p,i)=>`<div class="pl"><span>${esc(pName(p))}<br><small>${esc(pSub(p))} ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small></span>
     <button data-up="${i}" aria-label="${esc(T.up)}">↑</button><button data-del="${i}" aria-label="${esc(T.del)}">✕</button></div>`).join(''):`<div class="pl"><span><small>${esc(T.emptyPlaces)}</small></span></div>`;
 }
-function renderAll(){renderStatic();renderPlace();renderSettings();render();showStamp();if(MSG)msg(MSG.key,MSG.kind,MSG.arg)}
+function thGrid(th,attr){
+  const T=L(),hint={hi:T.hHi,lo:T.hLo,kp:T.hKp};
+  return `<div class="th h"><span>${esc(T.thH[0])}</span><span>${esc(T.thH[1])}</span><span>${esc(T.thH[2])}</span></div>`+
+    PAR.map(p=>{const n=T.par[p.k],us=unit(p.u);return `<div class="th"><span>${esc(n)}${us?', <span style="white-space:nowrap">'+esc(us)+'</span>':''}<small>${esc(hint[p.dir])}</small></span>
+      <input type="number" inputmode="decimal" step="any" data-${attr}="${p.k}" data-j="0" value="${th[p.k][0]}" aria-label="${esc(T.thGoAria(n))}">
+      <input type="number" inputmode="decimal" step="any" data-${attr}="${p.k}" data-j="1" value="${th[p.k][1]}" aria-label="${esc(T.thCauAria(n))}"></div>`}).join('');
+}
+function renderAll(){if(EDIT){const keep={};PAR.forEach(p=>{keep[p.k]=[0,1].map(j=>document.querySelector(`#dths input[data-f="${p.k}"][data-j="${j}"]`)?.value??'')});$('dths').innerHTML=thGrid(keep,'f');$('derr').textContent=''}renderStatic();renderPlace();renderSettings();render();showStamp();if(MSG)msg(MSG.key,MSG.kind,MSG.arg)}
 
 /* ---------- messages (stored by key so they re-translate) ---------- */
 let MSG=null;
@@ -454,7 +500,39 @@ function showStamp(){
 /* ---------- actions ---------- */
 function setPlace(p){S.cur=Object.assign({},p,{lat:+p.lat,lon:+p.lon});LS.set('cur',S.cur);renderPlace();load()}
 function savePlaces(){LS.set('places',S.places);renderPlace();renderSettings()}
-function setLang(l){if(!I[l]||l===LANG)return;LANG=l;LS.set('lang',l);$('results').classList.add('hidden');renderAll()}
+function setLang(l){if(!I[l]||l===LANG)return;LANG=l;LS.set('lang',l);$('results').classList.add('hidden');renderAll();translatePlaces()}
+
+/* ---------- translate saved places via Open-Meteo geocoding ids ---------- */
+const near=(a,b)=>Math.abs(a.lat-b.lat)<0.05&&Math.abs(a.lon-b.lon)<0.05;
+async function findGid(p){            // older entries saved without an id: look them up by name + coordinates
+  const order=/[а-яё]/i.test(p.name)?['ru','en']:['en','ru'];let ok=false;
+  for(const lg of order){
+    try{const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language='+lg+'&name='+encodeURIComponent(p.name));
+      const r=(j.results||[]).find(r=>near({lat:r.latitude,lon:r.longitude},p));
+      ok=true;if(r){p.names=Object.assign({[lg]:r.name},p.names||{});return r.id}}catch(e){}
+  }
+  return ok?null:undefined;   // null: looked up, no match; undefined: network error, try again later
+}
+let trBusy=false;
+async function translatePlaces(){
+  if(trBusy)return;trBusy=true;const lg=LANG;
+  try{
+    const list=[...S.places];if(!S.places.some(p=>same(p,S.cur)))list.push(S.cur);
+    let changed=false;
+    for(const p of list){
+      if(p.id||(p.names&&p.names[lg]))continue;
+      if(!p.gid){if(p.noGid)continue;const g=await findGid(p);if(g)p.gid=g;else{if(g===null){p.noGid=true;changed=true}continue}}
+      try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/get?language='+lg+'&id='+p.gid);
+        if(r&&r.name){p.names=Object.assign({},p.names,{[lg]:r.name});p.subs=Object.assign({},p.subs,{[lg]:[r.admin1,r.country].filter(Boolean).join(', ')});changed=true}}catch(e){}
+    }
+    if(changed){
+      const m=S.places.find(p=>same(p,S.cur));if(m)S.cur=Object.assign({},S.cur,{gid:m.gid,names:m.names,subs:m.subs,noGid:m.noGid});
+      LS.set('places',S.places);LS.set('cur',S.cur);
+      if(lg===LANG){renderPlace();renderSettings()}
+    }
+  }finally{trBusy=false}
+  if(LANG!==lg)translatePlaces();
+}
 
 $('langBtn').onclick=()=>setLang(LANG==='en'?'ru':'en');
 $('langSeg').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
@@ -473,7 +551,7 @@ async function search(){
     if(!res.length){box.innerHTML=`<button disabled>${esc(T.notFound(q))}</button>`;return}
     box.innerHTML=res.map((r,i)=>`<button data-i="${i}"><b>${esc(r.name)}</b><br><small>${esc([r.admin1,r.country].filter(Boolean).join(', '))}</small></button>`).join('');
     box.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=res[+b.dataset.i];
-      box.classList.add('hidden');$('q').value='';setPlace({name:r.name,lat:r.latitude,lon:r.longitude,sub:[r.admin1,r.country].filter(Boolean).join(', ')})};
+      box.classList.add('hidden');$('q').value='';const sub=[r.admin1,r.country].filter(Boolean).join(', ');setPlace({gid:r.id,name:r.name,names:{[LANG]:r.name},sub,subs:{[LANG]:sub},lat:r.latitude,lon:r.longitude})};
   }catch(err){box.innerHTML=`<button disabled>${esc(T.searchErr(navigator.onLine))}</button>`}
 }
 $('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(search,450)});
@@ -494,8 +572,44 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 
 $('alt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.alt=+b.dataset.a;LS.set('alt',S.alt);renderSettings();render()};
 $('ths').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const v=parseFloat(String(t.value).replace(',','.'));
-  if(isNaN(v))return;S.th[t.dataset.k]=S.th[t.dataset.k].slice();S.th[t.dataset.k][+t.dataset.j]=v;LS.set('th',S.th);render()});
-$('reset').onclick=()=>{S.th=JSON.parse(JSON.stringify(DEF));LS.set('th',S.th);renderSettings();render()};
+  if(isNaN(v))return;S.th[t.dataset.k]=S.th[t.dataset.k].slice();S.th[t.dataset.k][+t.dataset.j]=v;saveDrones();render()});
+$('reset').onclick=()=>{const d=drone();if(!d.builtin)return;d.th=JSON.parse(JSON.stringify(DEF));S.th=d.th;saveDrones();renderSettings();render()};
+
+/* ---------- drone list & form ---------- */
+let EDIT=null,ARMED=null;   // EDIT: id being edited, 'new' for a new drone; ARMED: id awaiting delete confirmation
+function selectDrone(id){DRONE_ID=id;S.th=drone().th;saveDrones();renderSettings();render()}
+function openForm(id){
+  EDIT=id;const src=id==='new'?drone():DRONES.find(d=>d.id===id);
+  $('dname').value=id==='new'?'':src.name;$('dths').innerHTML=thGrid(src.th,'f');$('derr').textContent='';
+  $('dform').classList.remove('hidden');$('dform').scrollIntoView({behavior:'smooth',block:'start'});
+  if(id==='new')setTimeout(()=>$('dname').focus(),300);
+}
+function closeForm(){EDIT=null;$('dform').classList.add('hidden')}
+$('drones').onclick=e=>{const b=e.target.closest('button');if(!b)return;const T=L();
+  if(b.id==='dadd'){openForm('new');return}
+  if(b.dataset.pick){ARMED=null;selectDrone(b.dataset.pick);return}
+  if(b.dataset.edit){ARMED=null;renderSettings();openForm(b.dataset.edit);return}
+  if(b.dataset.ddel){const id=b.dataset.ddel;
+    if(ARMED!==id){ARMED=id;renderSettings();const nb=document.querySelector(`[data-ddel="${CSS.escape(id)}"]`);if(nb){nb.textContent=T.sure;nb.classList.add('sure')}
+      setTimeout(()=>{if(ARMED===id){ARMED=null;renderSettings()}},4000);return}
+    ARMED=null;DRONES=DRONES.filter(d=>d.id!==id);if(DRONE_ID===id)DRONE_ID='mini2';if(EDIT===id)closeForm();
+    S.th=drone().th;saveDrones();renderSettings();render()}
+};
+$('dcancel').onclick=closeForm;
+$('dsave').onclick=()=>{
+  const T=L(),name=$('dname').value.trim().replace(/\s+/g,' ');
+  if(!name){$('derr').textContent=T.nameReq;$('dname').focus();return}
+  if(DRONES.some(d=>d.id!==EDIT&&d.name.toLowerCase()===name.toLowerCase())){$('derr').textContent=T.nameDup;$('dname').focus();return}
+  const th={};let bad=null;
+  PAR.forEach(p=>{th[p.k]=[0,1].map(j=>{const el=document.querySelector(`#dths input[data-f="${p.k}"][data-j="${j}"]`),v=parseFloat(String(el.value).replace(',','.'));if(isNaN(v)&&!bad)bad=el;return v})});
+  if(bad){$('derr').textContent=T.numReq;bad.focus();return}
+  if(EDIT==='new'){const id='d'+Date.now().toString(36);DRONES.push({id,name,th});DRONE_ID=id}
+  else{const d=DRONES.find(d=>d.id===EDIT);if(d){d.name=name;d.th=th}}
+  S.th=drone().th;saveDrones();closeForm();renderSettings();render();
+  document.querySelector('.dr.on')?.scrollIntoView({behavior:'smooth',block:'center'});
+};
+$('dform').addEventListener('input',()=>{$('derr').textContent=''});
+$('dname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dsave').click()}});
 $('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del!=null)S.places.splice(+b.dataset.del,1);
   else if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0)[S.places[i-1],S.places[i]]=[S.places[i],S.places[i-1]]}
@@ -507,7 +621,8 @@ setInterval(()=>{if(DATA&&!document.hidden)render()},5*60e3);
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-renderStatic();renderPlace();renderSettings();load();
+renderStatic();renderPlace();renderSettings();load();translatePlaces();
+window.addEventListener('online',()=>{S.places.forEach(p=>delete p.noGid);translatePlaces()});
 }
 </script>
 </body>
